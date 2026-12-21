@@ -1,0 +1,53 @@
+# Lint・整形のツールの定義。.claude/hooks/post-edit-lint.sh が、Claude が編集したファイルを渡して claude-edit を動かす。
+# Ref: https://lefthook.dev/
+#
+# ツールの足し方:
+#   - commands に 1 つずつ書く。glob で対象の拡張子を絞り、run の {staged_files} に編集したファイルが入る
+#   - 整形のツールはファイルを書き換える形で、Lint のツールは問題があれば失敗で終える形で書く。失敗した結果だけが Claude に返る
+#   - Lint のツールは、警告でも 0 以外で終える形にする。0 で終えると、問題が Claude に返らない
+#   - 整形を先に動かすため、priority を整形 1・Lint 2 にする。書いた順ではなく、piped: true と priority で順が決まる
+#   - ツールが入っていないときは黙って飛ばす。npm で入れたツールは PATH に無いため、node_modules/.bin/ の下を指す
+#     例: run: '[ -x node_modules/.bin/<ツール> ] || exit 0; node_modules/.bin/<ツール> {staged_files}'
+#   - run に二重引用符を書かない。Windows では、二重引用符を含むコマンドが崩れる。全体を単一引用符で囲む
+#   - ツールの置き場所がルートでないときは、root にそのディレクトリを書く。{staged_files} は root からの相対パスになる
+#
+# 人のコミットにも同じ検査をかけるときは、pre-commit に同じコマンドを書き、lefthook install を実行する。
+claude-edit:
+  piped: true
+  commands:
+    format:
+      priority: 1
+      # lint-staged の対象（package.json の lint-staged）と同じ拡張子にそろえる
+      glob: "*.{js,jsx,ts,tsx,json,md}"
+      run: '[ -x node_modules/.bin/prettier ] || exit 0; node_modules/.bin/prettier --write {staged_files}'
+    lint:
+      priority: 2
+      glob: "*.{js,jsx,ts,tsx}"
+      run: '[ -x node_modules/.bin/eslint ] || exit 0; node_modules/.bin/eslint --max-warnings 0 {staged_files}'
+
+# 人のコミットの前に、ステージしたファイルを lint-staged（package.json の lint-staged）で直す。
+# husky の pre-commit（pnpm run lint-staged）から、同じ動きのまま移した。lefthook install で Git のフックを入れたときだけ動く。
+pre-commit:
+  # マージのコミットでは動かさない。取り込んだ側のファイルまで書き換えてしまうため
+  skip: [merge]
+  commands:
+    lint-staged:
+      run: 'pnpm run lint-staged'
+
+# 人のコミットのメッセージの検査。lefthook install で Git のフックを入れたときだけ動く。
+# commitlint の依存追加と配線は別 Issue のため、今は husky の commit-msg（pnpm run type-check）と同じ型検査を動かす。
+# commitlint が入っていないときは、commitlint の行は黙って飛ばす（配線するときに、この行がそのまま使える）。
+commit-msg:
+  commands:
+    type-check:
+      run: 'pnpm run type-check'
+    commitlint:
+      run: '[ -x node_modules/.bin/commitlint ] || exit 0; node_modules/.bin/commitlint --edit {1}'
+
+# push にも検査をかけるときの書き方の例。使うときは、コメントを外して run を書く。
+# pre-push:
+#   commands:
+#     protected-branch:
+#       # push 先の ref を標準入力で受け取る。受け取らないと、HEAD:main のような形の push 先を見られないため
+#       use_stdin: true
+#       run: '...'

@@ -32,9 +32,6 @@ secrets/
 # エディタ
 .cursor/mcp.json
 
-# Husky
-.husky/_
-
 # Claude Code の作業ファイル（コミット文の下書き・スキルの出力先）
 tmp.md
 tmp.*
