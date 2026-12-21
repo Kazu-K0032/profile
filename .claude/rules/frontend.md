@@ -2,7 +2,6 @@
 paths:
   - "**/*.ts"
   - "**/*.tsx"
-docs-type: ai-doc
 ---
 
 # TypeScript・React の実装規約
