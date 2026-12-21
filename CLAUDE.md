@@ -10,7 +10,7 @@
 - 未読の既存ファイルに Write しない
 - データ消失・課金影響・履歴破壊を伴う操作を無断実行しない
 - トークン・パスワード・署名付き URL・Webhook URL などの秘密を、Issue・PR・コメント・コミット・ファイルに書かない。コマンドの出力に含まれていても写さない
-- ドキュメントを無断で自動編集しない。提案にとどめる（条件は「ドキュメント更新を提案するとき」を参照）
+- ドキュメントを無断で自動編集しない。提案にとどめる（条件は「ドキュメント更新を提案するとき」を参照）。承認を受けた作業の続きとして、スキルの手順が直すと決めているもの（`/aidd:issue-start` の文書の点検など）は除く
 - 未検証のパッケージ版・Docker イメージタグ・クラウド設定値を「確認済み」と断定しない
 
 ## 手順ルール
@@ -22,7 +22,7 @@
 データ消失・課金影響・履歴破壊を伴う操作（検出対象は [`guard-destructive.sh`](.claude/hooks/guard-destructive.sh) の `patterns` を正典とする）を実行する前に、次を踏む。
 
 - 削除・変更される対象を列挙する
-- 対象が実データ（本番環境・データベース・tfstate・アップロード済みメディア等）を含まないか点検し、含む場合は明示承認を待つ
+- 対象が実データ（本番環境・データベース・インフラの state・アップロード済みメディア等）を含まないか点検し、含む場合は明示承認を待つ
 - 復元不可の削除（スナップショット無しのインスタンス削除等）は、バックアップ取得の要否を先に確認する
 - IaC 統合・リソース再作成は、既存リソースに `import` を伴うか確認し、ステートフルなリソースの replace を避ける
 - 例示値・プレースホルダ ID（レコード ID・リソース ID 等）をそのまま実行しない。破壊的コマンドは対象の実 ID を確認してから実行する
@@ -31,6 +31,10 @@
 
 - 既存の可能性があるファイルは必ず Read してから書く
 - 複数ファイルを編集する前に、どのファイルをなぜ変更するかを述べる。実装ファイルとテストファイルを取り違えない
+
+### 権限の設定を変える前
+
+- `.claude/settings.json` の deny・フックを足す・外す前に、[`.claude/rules/permissions.md`](.claude/rules/permissions.md) の線引き（Claude に任せる操作と人が行う操作）に当てる
 
 ### 実装がひと区切りついたとき
 
@@ -51,7 +55,7 @@
 監査・移行・多数ファイル修正など、1 セッションで終わらない規模の作業を始める前に、次を踏む。
 
 - 最初からスコープを分割し、1 セッションで完了できる単位に収める
-- 長い操作の前にステップ化し、進捗を `tmp/` のチェックポイントに残す。セッションが中断しても次セッションが再開できる状態を保つ
+- 長い操作の前にステップ化し、進捗を `tmp/<ブランチ名>/work/<目的>/` のチェックポイントに残す（置き方は [`.claude/rules/tmp-output.md`](.claude/rules/tmp-output.md)）。セッションが中断しても次セッションが再開できる状態を保つ
 
 ### ドキュメント更新を提案するとき
 
@@ -75,8 +79,9 @@
 
 ### ドキュメント構成
 
-- 文書をどのディレクトリに置くかは、[`docs/README.md`](docs/README.md) の振り分けに従う
-- README の役割と、文書を足したときにどの README を更新するかは、[`.claude/rules/readme.md`](.claude/rules/readme.md) に従う
+- 文書を `docs/` のどのディレクトリに置くかは、[`docs/README.md`](docs/README.md) の振り分けに従う
+- README の役割（本文を持たない案内板）・どこまで案内するか・いつリンクを足すかは、[`.claude/rules/readme.md`](.claude/rules/readme.md) に従う
+- `docs/` の `*.template.*` は、実物の雛形。実物を作ったら、雛形の削除を利用者に提案する（手順は [`docs/README.md`](docs/README.md) の「雛形から実物を作るとき」）。削除は人が行う
 
 ### コメント文
 
@@ -86,32 +91,20 @@
 
 情報の唯一の所在を以下に定める。本表に該当する情報は、他ファイルに再掲せず相対パスでリンクで参照する。
 
-| 情報                   | 唯一の情報源                                            |
-| ---------------------- | ------------------------------------------------------- |
-| ドキュメント全体の案内 | `docs/README.md`                                        |
-| ディレクトリ構造       | `CLAUDE.md`                                             |
-| `src/` の役割と命名    | `.claude/rules/directory.md`                            |
-| 環境構築               | `docs/runbook/environment-setup.md`                     |
-| 環境変数の一覧         | `env.example`（検証は `src/schemas/env.schemas.ts`）    |
-| コマンド一覧           | `package.json` の `scripts`                             |
-| 判断の記録             | `docs/adr/README.md`                                    |
-| コミットルール         | aidd プラグインの `/aidd:commit` が参照する commit-rule |
-
-### `.claude/` ファイルのメタデータ規約
-
-Rules・Skills（`SKILL.md`）の frontmatter には `docs-type` を必ず指定する。ファイルを作成・更新する場合は、タグの値を考慮して記載する事。
-
-指定されていない場合や新規で Rules・Skills を作成する場合は、どのタイプに属するかを問いかける事。
-
-| 値              | 意味                                                                                                                              |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `people-doc`    | 人が読む用。AI に読ませることは考えていない（または考えずに記載してよい）。チーム全体が理解しやすい文章および文章量を意識する     |
-| `ai-doc`        | AI が読む用。人に読ませることは考えていない（人にとって理解しにくい構成でも想定内）。LLM がブレずにルールを理解することを優先する |
-| `people-ai-doc` | 人も AI も読む想定。LLM の特性に合わせて書くが、人が読むために冗長な記述も許容する                                                |
-
-- 人が読む文書: チーム全体が理解しやすい文章であること。文章量が少なく、ストレスなく読めること。結論ベースの文章であること。出典や引用を添えて信頼性の高い文書にすること
-- AI が読む文書: LLM が同じルールを参照してもブレずに動作できること。LLM が持つ問題（ハルシネーション・Lost in the middle）を解消する構成であること。Claude Code 公式の仕様やベストプラクティスに沿っていること。AI がルールを守る上で必要な情報だけに限定すること
-- AI と人が読む文書: 基本は「AI が読む文書」を守るが、人が読む上で理解しやすく納得感を持たせることも考慮する事。参考リンクの付与や、ルール（What）だけでなくルールに対する理由（Why）を適度に添えること
+| 情報                                    | 唯一の情報源                                            |
+| --------------------------------------- | ------------------------------------------------------- |
+| ドキュメント全体の案内                  | `docs/README.md`                                        |
+| ディレクトリ構造                        | `CLAUDE.md`                                             |
+| `src/` の役割と命名                     | `.claude/rules/directory.md`                            |
+| 環境構築                                | `docs/runbook/environment-setup.md`                     |
+| 環境変数の一覧                          | `env.example`（検証は `src/schemas/env.schemas.ts`）    |
+| コマンド一覧                            | `package.json` の `scripts`                             |
+| アーキテクチャ概要                      | `docs/architecture/architecture.md`                     |
+| AI 駆動開発の戦略（AI・機械・人の分担） | `docs/strategies/ai-driven-development.md`              |
+| 開発の流れ                              | `docs/strategies/development.md`                        |
+| テスト戦略                              | `docs/strategies/test-strategy.md`                      |
+| 判断の記録                              | `docs/adr/README.md`                                    |
+| コミットルール                          | aidd プラグインの `/aidd:commit` が参照する commit-rule |
 
 ### ディレクトリ
 
@@ -119,17 +112,19 @@ Rules・Skills（`SKILL.md`）の frontmatter には `docs-type` を必ず指定
 profile/
 ├── .claude/
 │   ├── hooks/                            # Claude Code のフック（ガード・Lint・セッション通知）
-│   ├── rules/                            # 対象ファイルで適用する規約（ディレクトリ・フロントエンド・コメント・環境変数・README・GitHub Actions・ADR・ブランチ名）
+│   ├── rules/                            # 規約（ディレクトリ・フロントエンド・コメント・環境変数・README・GitHub Actions・ADR・ブランチ名・権限・tmp への出力・AI が読む文書）。`paths` を持つものは、対象のファイルを開いたときだけ読み込まれる
 │   └── settings.json                     # 権限・フックの設定（コミット対象）
 ├── .github/
 │   ├── dependabot.yml                    # 依存パッケージ更新（GitHub Actions 限定・月次）
 │   ├── labels.yml                        # GitHub ラベル定義（sync-labels.yml が同期）
-│   ├── ISSUE_TEMPLATE/                   # Issue フォーム（feature / bug / refactor / release / retro）
-│   └── workflows/                        # CI（Lint・型検査・ビルド・依存の監査・シークレットスキャン・スペルチェック・ラベル同期）
-├── .husky/                               # Git フック（pre-commit で lint-staged、commit-msg で型検査）
+│   ├── ISSUE_TEMPLATE/                   # Issue フォーム（feature / bug / docs / refactor / release / research / other / retro）
+│   ├── scripts/                          # ワークフローが呼ぶスクリプト（ワークフローの検査）
+│   └── workflows/                        # CI（Lint・型検査・ビルド・依存の監査・シークレットスキャン・スペルチェック・ラベル同期・PR のタイトルからのラベル付け）
 ├── .vscode/                              # エディタ設定（推奨拡張機能・保存時の整形）
 ├── docs/
 │   ├── README.md                         # 全ドキュメントの案内板
+│   ├── architecture/                     # アーキテクチャ概要（構成図は Mermaid）・外部との接続・配信の経路
+│   ├── strategies/                       # AI 駆動開発の戦略・開発の流れ・テストの方針
 │   ├── adr/                              # ADR（個別判断の履歴）
 │   ├── lang/                             # README の翻訳（英語版）
 │   └── runbook/                          # 環境構築などの手順
@@ -146,13 +141,18 @@ profile/
 │   ├── styles/                           # グローバル CSS と共通のスタイル定義
 │   ├── types/                            # 共通の型
 │   └── utils/                            # 共通のユーティリティ
+├── .gitattributes                        # シェルスクリプト（*.sh）の改行を LF に固定する
 ├── commitlint.config.mjs                 # Conventional Commits の検証設定（未配線）
 ├── cspell.json                           # スペルチェックの設定と除外語（VS Code の拡張機能と CI が共有）
 ├── env.example                           # 環境変数のテンプレート（.env.local にコピーして使う）
+├── lefthook.yml                          # Lint・整形のツール（編集後のフックが使う）と、コミット前の検査・コミットのメッセージの検査の定義
 └── README.md
 ```
 
 ### 参照ドキュメント
 
+セッション開始時に常時読ませたい文書を @import する。まだ無い文書（雛形から実物を作る前のもの）は、読み込まれずに無視される。実物を作ると、次のセッションから自動で読み込まれる。
+
 @README.md
 @docs/adr/README.md
+@docs/architecture/architecture.md

@@ -31,6 +31,7 @@ README は全ドキュメントへのリンクを集めた入口。内容は各�
 - Claude Code のプラグイン: [claude-plugins](https://github.com/Kazu-K0032/claude-plugins)
 - VS Code の推奨拡張機能: [.vscode/extensions.json](.vscode/extensions.json)
 - スペルチェックの設定と除外語: [cspell.json](cspell.json)
+- Lint・整形のツールと、コミット前・コミットのメッセージの検査の定義: [lefthook.yml](lefthook.yml)
 
 ## ドキュメント系
 

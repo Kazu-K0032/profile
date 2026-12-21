@@ -10,25 +10,38 @@
     "pnpm-lock.yaml",
     "*.lock",
     "go.sum",
-    "**/*.svg"
+    "**/*.svg",
+    "**/*.drawio"
   ],
   "words": [
     "aidd",
     "autofetch",
     "bradlc",
+    "commitlint",
     "davidanson",
     "dbaeumer",
     "depcheck",
+    "dodds",
+    "ededed",
     "envrc",
+    "esac",
     "esbenp",
     "firestore",
     "flocss",
     "frontmatter",
     "ghaction",
     "gsread",
+    "icase",
     "kazu",
     "kuji",
+    "lefthook",
     "luxon",
+    "mikefarah",
+    "pathspecs",
+    "pgoptions",
+    "pipx",
+    "pycache",
+    "pythondontwritebytecode",
     "qiita",
     "resas",
     "segs",
@@ -42,6 +55,7 @@
     "turbopack",
     "typescriptteam",
     "udemy",
-    "vercel"
+    "vercel",
+    "zizmor"
   ]
 }

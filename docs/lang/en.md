@@ -31,6 +31,7 @@ See [CLAUDE.md](../../CLAUDE.md) (Japanese).
 - Claude Code plugins: [claude-plugins](https://github.com/Kazu-K0032/claude-plugins)
 - Recommended VS Code extensions: [.vscode/extensions.json](../../.vscode/extensions.json)
 - Spell check settings and ignored words: [cspell.json](../../cspell.json)
+- Lint and formatting tools, and the pre-commit and commit-message checks: [lefthook.yml](../../lefthook.yml)
 
 ## Documents
 

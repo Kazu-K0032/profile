@@ -15,6 +15,17 @@ cd profile
 pnpm install
 ```
 
+`package.json` の `prepare`（`lefthook install`）が動き、Git のフック（コミット前の `lint-staged`・コミットのメッセージの型検査）が `.git/hooks` に入る。定義は [`lefthook.yml`](../../lefthook.yml)。
+
+## Claude Code を使う場合の前提
+
+`.claude/hooks/` のフックは `bash` と `jq` で動く。どちらかが無いと、フックは次のようになる。
+
+- `jq` が無いとき：破壊的コマンドのガードは、当たったコマンドを承認に回す。編集後の Lint・整形は動かない
+- `bash` が無いとき：フックが起動できない。Windows では Git for Windows（Git Bash）を入れる
+
+編集後の Lint・整形は、`pnpm install` で入る `lefthook`（`node_modules/.bin/lefthook`）を使う。定義は [`lefthook.yml`](../../lefthook.yml) の `claude-edit`。
+
 ## 環境変数の設定
 
 `env.example` を `.env.local` にコピーし、値を入れる。変数の一覧と説明は `env.example` を見る。
