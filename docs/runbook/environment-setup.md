@@ -15,7 +15,18 @@ cd profile
 pnpm install
 ```
 
-`package.json` の `prepare`（`lefthook install`）が動き、Git のフック（コミット前の `lint-staged`・コミットのメッセージの型検査）が `.git/hooks` に入る。定義は [`lefthook.yml`](../../lefthook.yml)。
+`package.json` の `prepare`（`lefthook install`）が動き、Git のフック（コミット前の `lint-staged`・コミットのメッセージの型検査）が `.git/hooks` に入る。定義は [`lefthook.yml`](../../lefthook.yml)。`.git` の無い場所（ソースだけを展開した環境など）では、`lefthook install` が失敗しても `pnpm install` は続ける。この場合、Git フックは入らない。
+
+### husky 時代にクローンした場合
+
+husky を使っていた時期にクローンした作業ディレクトリでは、husky が `core.hooksPath` を設定している。この設定が残っていると、lefthook はフックを入れずに止まる。`pnpm install` の前に、設定を解除する。
+
+```bash
+git config --unset core.hooksPath
+pnpm install
+```
+
+解除したあと、`git config --get core.hooksPath` が何も表示しなければ、Git フックは `.git/hooks` から読まれる。
 
 ## Claude Code を使う場合の前提
 

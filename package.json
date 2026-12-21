@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "lint-staged": "lint-staged",
     "type-check": "tsc --noEmit",
-    "prepare": "lefthook install",
+    "prepare": "lefthook install || exit 0",
     "audit": "pnpm audit",
     "audit:ci": "npx audit-ci --config audit-ci.json",
     "audit:fix": "pnpm audit --audit-level=moderate",

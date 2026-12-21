@@ -41,9 +41,11 @@ jobs:
         run: |
           npm run type-check -- --strict --noEmit
 
+      # lefthook と lint-staged は、コードから読み込まず Git フックから呼ぶため、未使用の依存として出ないよう除外する。
+      # husky から lefthook へ移したため、除外も入れ替えた（#74）。リストの残りの整理は #75 で行う
       - name: Check for unused dependencies
         run: |
-          npx depcheck --json --ignores="eslint,prettier,husky,lint-staged" || true
+          npx depcheck --json --ignores="eslint,prettier,lefthook,lint-staged" || true
 
       - name: Advanced Bundle Analysis
         run: |
