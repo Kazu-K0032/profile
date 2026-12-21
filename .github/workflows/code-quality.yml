@@ -8,48 +8,63 @@ on:
     types: [opened, reopened, synchronize, ready_for_review]
     branches: [main]
 
+# 権限を無効化する。ジョブレベルで必要な権限だけ付与するため
+permissions: {}
+
 jobs:
   code-quality:
     name: Code Quality Analysis
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          # 取得の後に git で push などをしないため、トークンを .git/config に残さない
+          persist-credentials: false
+
+      # pnpm の版は、package.json の packageManager から読む。版の書き場所を 1 つにするため
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "20"
 
       - name: Install dependencies
-        run: npm install
+        run: pnpm install --frozen-lockfile
 
+      # pnpm run は、npm run と違い、-- をそのままスクリプトへ渡す（eslint・tsc は -- 以降を引数でなくファイル名と読み、失敗する）。
+      # そのため、スクリプト名の後ろに直接オプションを書く
       - name: Advanced ESLint Analysis
         run: |
-          npm run lint -- --format=json --output-file=eslint-report.json || true
-          npm run lint -- --max-warnings=0
+          pnpm run lint --format=json --output-file=eslint-report.json || true
+          pnpm run lint --max-warnings=0
 
       - name: Advanced Prettier Analysis
         run: |
-          npx prettier --check --write "**/*.{js,jsx,ts,tsx,json,md}" || true
+          pnpm exec prettier --check --write "**/*.{js,jsx,ts,tsx,json,md}" || true
 
       - name: Strict TypeScript Analysis
         run: |
-          npm run type-check -- --strict --noEmit
+          pnpm run type-check --strict --noEmit
 
-      # lefthook と lint-staged は、コードから読み込まず Git フックから呼ぶため、未使用の依存として出ないよう除外する。
-      # husky から lefthook へ移したため、除外も入れ替えた（#74）。リストの残りの整理は #75 で行う
+      # prettier は、コードから読み込まず CLI（コマンド）で呼ぶだけで、depcheck が使用を拾えない。未使用の依存として出ないよう除外する。
+      # eslint・lefthook・lint-staged は、package.json の設定とスクリプトから検出されるため、除外しない（#75 で確かめた）。
+      # husky から lefthook へ移したため、除外も入れ替えた（#74）
       - name: Check for unused dependencies
         run: |
-          npx depcheck --json --ignores="eslint,prettier,lefthook,lint-staged" || true
+          pnpm dlx depcheck --json --ignores="prettier" || true
 
       - name: Advanced Bundle Analysis
         run: |
-          npm run build
+          pnpm run build
           echo "📊 Bundle Size Analysis:"
           if [ -d ".next/static/chunks" ]; then
             echo "JavaScript bundles:"
@@ -63,7 +78,7 @@ jobs:
           fi
 
       - name: Upload ESLint report
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: eslint-report

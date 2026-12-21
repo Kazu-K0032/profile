@@ -118,8 +118,8 @@ profile/
 │   ├── dependabot.yml                    # 依存パッケージ更新（GitHub Actions 限定・月次）
 │   ├── labels.yml                        # GitHub ラベル定義（sync-labels.yml が同期）
 │   ├── ISSUE_TEMPLATE/                   # Issue フォーム（feature / bug / docs / refactor / release / research / other / retro）
-│   ├── scripts/                          # ワークフローの検査のスクリプト。呼ぶジョブは今は置いていない（理由は pr-checks.yml のコメント）
-│   └── workflows/                        # CI（Lint・型検査・ビルド・依存の監査・シークレットスキャン・スペルチェック・ラベル同期・PR のタイトルからのラベル付け）
+│   ├── scripts/                          # ワークフローの検査のスクリプト（pr-checks.yml の workflow-check が呼ぶ）
+│   └── workflows/                        # CI（Lint・型検査・ビルド・依存の監査・シークレットスキャン・スペルチェック・ワークフローの検査・ラベル同期・PR のタイトルからのラベル付け）
 ├── .vscode/                              # エディタ設定（推奨拡張機能・保存時の整形）
 ├── docs/
 │   ├── README.md                         # 全ドキュメントの案内板

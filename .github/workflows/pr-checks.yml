@@ -77,7 +77,28 @@ jobs:
         # cspell は版を固定する。固定しないと npx が毎回最新版を取りに行き、新しい版の要件（Node の版など）や検出の変化で CI が急に落ちるため
         run: npx --yes cspell@9.8.0 --no-progress "**"
 
-  # ワークフローの検査（zizmor と .github/scripts/check-workflows.sh）のジョブは、今は置いていない。
-  # 既存の ci.yml・code-quality.yml・dependency-review.yml が、トップレベルの permissions: {} と timeout-minutes を満たさず、
-  # このジョブを入れると PR のチェックが失敗するため。既存 CI の整理（別 Issue）が済んだら、マーケットプレイスのテンプレートから戻す。
-  # Ref: https://github.com/Kazu-K0032/claude-plugins/blob/v4.0.0/plugins/project/skills/init-repo/files/.github/workflows/pr-checks.yml
+  workflow-check:
+    name: ワークフローの検査
+    if: ${{ github.event.pull_request.draft == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: ワークフローの書き方を zizmor で検査
+        # .claude/rules/github-actions.md の【必須】のうち、SHA の固定（unpinned-uses）と、値の渡し方などの危うい書き方を見る。
+        # 版を固定する。固定しないと pipx が毎回最新版を取りに行き、新しい版で増えた検査で CI が急に落ちるため。
+        # v1.20.0 以降は、actions/* も含む全アクションに SHA の固定を求める
+        # Ref: https://docs.zizmor.sh/audits/#unpinned-uses
+        # トークンを渡すと、偽の SHA（impostor-commit）や既知の脆弱な版も、GitHub に問い合わせて確かめる
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pipx run zizmor==1.31.1 --format=github .
+
+      - name: permissions と timeout-minutes を検査
+        # zizmor が確かめない残りの【必須】（トップレベルの permissions: {}・全ジョブの timeout-minutes）を見る
+        run: bash .github/scripts/check-workflows.sh .github/workflows

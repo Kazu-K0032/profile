@@ -6,29 +6,39 @@ on:
     # ドラフトの PR では動かさず、解除したとき（ready_for_review）と、その後のコミットで動かす。実行時間を節約するため
     types: [opened, synchronize, reopened, ready_for_review]
 
-permissions:
-  contents: read
+# 権限を無効化する。ジョブレベルで必要な権限だけ付与するため
+permissions: {}
 
 jobs:
   dependency-review:
     name: Dependency Review
     if: ${{ github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 取得の後に git で push などをしないため、トークンを .git/config に残さない
+          persist-credentials: false
+
+      # pnpm の版は、package.json の packageManager から読む。版の書き場所を 1 つにするため
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "20"
 
       - name: Install dependencies
-        run: npm install
+        run: pnpm install --frozen-lockfile
 
       - name: Dependency Review
-        uses: actions/dependency-review-action@v5
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: moderate
           comment-summary-in-pr: always
@@ -45,8 +55,8 @@ jobs:
           echo ""
           echo "🔍 Running comprehensive security analysis..."
           echo "📋 Dependency vulnerability scan:"
-          npm audit --audit-level=moderate --json > audit-report.json || true
+          pnpm audit --audit-level=moderate --json > audit-report.json || true
           echo "📋 License compliance check:"
-          npx license-checker --json > license-report.json || true
+          pnpm dlx license-checker --json > license-report.json || true
           echo "📋 Outdated dependencies:"
-          npm outdated --json > outdated-report.json || true
+          pnpm outdated --format json > outdated-report.json || true
