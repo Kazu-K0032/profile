@@ -4,11 +4,14 @@ on:
   push:
     branches: [main]
   pull_request:
+    # ドラフトの PR では動かさず、解除したとき（ready_for_review）と、その後のコミットで動かす。実行時間を節約するため
+    types: [opened, reopened, synchronize, ready_for_review]
     branches: [main]
 
 jobs:
   code-quality:
     name: Code Quality Analysis
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
 
     steps:

@@ -4,12 +4,15 @@ on:
   push:
     branches: [main]
   pull_request:
+    # ドラフトの PR では動かさず、解除したとき（ready_for_review）と、その後のコミットで動かす。実行時間を節約するため
+    types: [opened, reopened, synchronize, ready_for_review]
     branches: [main]
 
 jobs:
   # 基本的なコード品質チェック
   basic-quality:
     name: Basic Quality Check
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
 
     steps:
@@ -36,6 +39,7 @@ jobs:
   # ビルドテスト
   build:
     name: Build Test
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
     needs: basic-quality
 
@@ -67,6 +71,7 @@ jobs:
   # 基本的なセキュリティチェック
   basic-security:
     name: Basic Security Check
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
     needs: basic-quality
 
@@ -88,6 +93,7 @@ jobs:
   # アプリケーション起動テスト
   startup-test:
     name: Application Startup Test
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
     needs: build
 
@@ -124,8 +130,8 @@ jobs:
   # プルリクエスト時の追加チェック
   pr-checks:
     name: Pull Request Checks
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
 
     steps:
       - name: Checkout code
