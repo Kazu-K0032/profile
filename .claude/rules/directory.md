@@ -1,7 +1,6 @@
 ---
 paths:
   - "src/**"
-docs-type: ai-doc
 ---
 
 # src/ のディレクトリと命名の規約

@@ -1,11 +1,20 @@
 name: "AIDD 振り返り"
 description: "AI 駆動開発のプロセスを振り返り、改善点を記録する。記入後は対象 Issue にコメントとして貼り付ける"
-title: "[Retro] "
+title: "【Retro】"
 body:
   - type: markdown
     attributes:
       value: |
         振り返りの内容を記入し、対象 Issue のコメントとして貼り付けてください。
+        最初の「概要」は 300 文字以内で書いてください。経緯や推測は書かず、技術的な内容は引用かリンクで示してください。
+
+  - type: input
+    id: summary
+    attributes:
+      label: 概要
+      placeholder: この振り返りで分かったことを一文で説明してください
+    validations:
+      required: true
 
   - type: input
     id: period
@@ -21,7 +30,9 @@ body:
       label: 振り返りで行うチェックと修正
       description: 振り返り前後に実行して修正可能な箇所を確認&修正すること
       options:
-        - label: "`/aidd:docs-consistency-audit` を実行し、指摘を確認した"
+        - label: "ハーネス整備チェック：`/aidd:harness-audit` を実行し、指摘を確認した"
+        - label: "セキュリティチェック：`/claude-security` を実行し、指摘を確認した"
+        - label: "コードの品質チェック：`/aidd:code-audit` を実行し、指摘を確認した"
         - label: "`/aidd:ai-report` を実行し、指摘を確認した"
         - label: "`/doctor` を実行し、ツールの正常性を確認&修正した"
 

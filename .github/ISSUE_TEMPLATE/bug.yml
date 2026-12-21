@@ -1,8 +1,13 @@
 name: "不具合"
 description: "期待と違う動き・エラーの報告"
-title: "[Bug] "
+title: "【Bug】"
 labels: ["bug"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        最初の「概要」は 300 文字以内で書いてください。再現手順・期待する動き・実際の動きは、詳しく書いて構いません。エラーメッセージはそのまま貼り、原因の根拠はコードやログを引用してください。経緯や推測は書かないでください。
+
   - type: input
     id: summary
     attributes:
@@ -54,6 +59,7 @@ body:
       description: 直ったとみなす条件。必要に応じて足し引きしてください
       value: |
         - [ ] 再現手順を行っても、期待する動きになる
+        - [ ] 再発を防ぐテストを足した
     validations:
       required: true
 

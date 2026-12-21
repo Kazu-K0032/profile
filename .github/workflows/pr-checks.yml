@@ -2,6 +2,8 @@ name: PR チェック
 
 on:
   pull_request:
+    # ドラフトの PR では動かさず、解除したとき（ready_for_review）と、その後のコミットで動かす。実行時間を節約するため
+    types: [opened, reopened, synchronize, ready_for_review]
     branches: [main]
 
 permissions: {}
@@ -9,6 +11,7 @@ permissions: {}
 jobs:
   secret-scan:
     name: シークレットスキャン
+    if: ${{ github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -18,6 +21,8 @@ jobs:
         with:
           # デフォルト値(depth:1）は差分コミットの情報しか持たずPR全体の差分が必要なスキャンが失敗するため、depth:0を指定して完全な履歴を取得する
           fetch-depth: 0
+          # 取得の後に git で push などをしないため、トークンを .git/config に残さない
+          persist-credentials: false
 
       - name: gitleaks をインストール
         run: |
@@ -52,12 +57,15 @@ jobs:
 
   spell-check:
     name: スペルチェック
+    if: ${{ github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -68,3 +76,8 @@ jobs:
         # 除外語を変えたときに既存ファイルへの影響も分かるよう、PR の差分ではなく全体を検査する。
         # cspell は版を固定する。固定しないと npx が毎回最新版を取りに行き、新しい版の要件（Node の版など）や検出の変化で CI が急に落ちるため
         run: npx --yes cspell@9.8.0 --no-progress "**"
+
+  # ワークフローの検査（zizmor と .github/scripts/check-workflows.sh）のジョブは、今は置いていない。
+  # 既存の ci.yml・code-quality.yml・dependency-review.yml が、トップレベルの permissions: {} と timeout-minutes を満たさず、
+  # このジョブを入れると PR のチェックが失敗するため。既存 CI の整理（別 Issue）が済んだら、マーケットプレイスのテンプレートから戻す。
+  # Ref: https://github.com/Kazu-K0032/claude-plugins/blob/v4.0.0/plugins/project/skills/init-repo/files/.github/workflows/pr-checks.yml

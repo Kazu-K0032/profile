@@ -1,8 +1,13 @@
 name: "リファクタリング"
 description: "外部から見た振る舞いを基本変えずにコードの構造・可読性・保守性を改善する"
-title: "[Refactor] "
+title: "【Refactor】"
 labels: ["refactor"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        最初の「概要」は 300 文字以内で書いてください。改善方針と受け入れ基準は、詳しく書いて構いません。経緯や推測は書かないでください。
+
   - type: input
     id: summary
     attributes:

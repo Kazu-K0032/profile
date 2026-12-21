@@ -24,11 +24,15 @@ jobs:
     steps:
       - name: ソースをチェックアウト
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # labels.yml を読むだけで、git で push などをしないため、トークンを .git/config に残さない
+          persist-credentials: false
 
       - name: labels.yml を GitHub に同期
         uses: crazy-max/ghaction-github-labeler@548a7c3603594ec17c819e1239f281a3b801ab4d # v6.0.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           yaml-file: .github/labels.yml
-          # labels.yml にないラベルは削除する。デフォルトはfalseだが、削除を許可しているという意図を明示化
+          # labels.yml にないラベルは削除する。#67 で、テンプレートのラベルだけに作り直し、既存のラベルは同期で消すと決めたため。
+          # 消すと過去の Issue・PR との紐づけが外れ、戻せないことは、#67 で許容している
           skip-delete: false
