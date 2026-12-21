@@ -12,7 +12,7 @@ paths:
 
 - ワークフローの内容を、リポジトリの CI/CD ドキュメント（`docs/architecture/ci-cd.md` 等）と整合させる
 - テスト・ビルド・デプロイはジョブを分ける。権限とシークレットのスコープを最小化するため
-- 【必須】の 3 つ（`permissions: {}`・SHA の固定・`timeout-minutes`）は、`pr-checks.yml` に「ワークフローの検査」を戻したら、PR ごとに確かめる。SHA の固定は zizmor が、残りの 2 つは `.github/scripts/check-workflows.sh` が見る。今は、既存の ci.yml などが満たしていないため、ジョブを置いていない（`pr-checks.yml` のコメントを参照）。新しく書くワークフローは、3 つを満たす
+- 【必須】の 3 つ（`permissions: {}`・SHA の固定・`timeout-minutes`）は、`pr-checks.yml` の「ワークフローの検査」（`workflow-check`）が、PR ごとに確かめる。SHA の固定は zizmor が、残りの 2 つは `.github/scripts/check-workflows.sh` が見る。新しく書くワークフローも、3 つを満たす
 
 ## 検査の指摘を無視する場合
 

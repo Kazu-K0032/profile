@@ -17,7 +17,7 @@ updates:
       interval: "monthly"
     # 公開から 7 日たった版だけを提案させる。乗っ取られた版は公開の直後に取り下げられることが多く、すぐ取り込むと巻き込まれるため。
     # 7 日は、zizmor（ワークフローの検査ツール）の dependabot-cooldown が求める既定の日数に合わせた。
-    # zizmor のジョブは今は pr-checks.yml に置いていない（理由は pr-checks.yml のコメント。戻すのは #75）
+    # zizmor は、pr-checks.yml の「ワークフローの検査」（workflow-check）で動かす
     # Ref: https://docs.zizmor.sh/audits/#dependabot-cooldown
     cooldown:
       default-days: 7
