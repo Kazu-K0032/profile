@@ -111,14 +111,14 @@
 ```text
 profile/
 ├── .claude/
-│   ├── hooks/                            # Claude Code のフック（ガード・Lint・セッション通知）
+│   ├── hooks/                            # Claude Code のフック（ガード・Lint）
 │   ├── rules/                            # 規約（ディレクトリ・フロントエンド・コメント・環境変数・README・GitHub Actions・ADR・ブランチ名・権限・tmp への出力・AI が読む文書）。`paths` を持つものは、対象のファイルを開いたときだけ読み込まれる
 │   └── settings.json                     # 権限・フックの設定（コミット対象）
 ├── .github/
 │   ├── dependabot.yml                    # 依存パッケージ更新（GitHub Actions 限定・月次）
 │   ├── labels.yml                        # GitHub ラベル定義（sync-labels.yml が同期）
 │   ├── ISSUE_TEMPLATE/                   # Issue フォーム（feature / bug / docs / refactor / release / research / other / retro）
-│   ├── scripts/                          # ワークフローが呼ぶスクリプト（ワークフローの検査）
+│   ├── scripts/                          # ワークフローの検査のスクリプト。呼ぶジョブは今は置いていない（理由は pr-checks.yml のコメント）
 │   └── workflows/                        # CI（Lint・型検査・ビルド・依存の監査・シークレットスキャン・スペルチェック・ラベル同期・PR のタイトルからのラベル付け）
 ├── .vscode/                              # エディタ設定（推奨拡張機能・保存時の整形）
 ├── docs/
