@@ -68,7 +68,7 @@ jobs:
       - name: pnpm を準備
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      # vitest 4.1.x は Node 20 以上で動く。最新の vitest 5 は Node 22.12 以上が要るため、使わない（docs/adr/2026-12-21-test-tool.md）
+      # vitest 4.1.x が使う Vite は Node 20.19 以上を求める。"20" は最新の 20.x を取るため満たす。最新の vitest 5 は Node 22.12 以上が要るため、使わない（docs/adr/2026-12-21-test-tool.md）
       - name: Node.js を準備
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:

@@ -1,6 +1,6 @@
 # テストの実行
 
-単体テストと結合テストを、ローカルで動かす手順と、書くときの決まり。何をどこまでテストで確かめるかは [テスト戦略](../strategies/test-strategy.md) に書く。ここは、動かし方だけを書く。
+単体テストと結合テストを、ローカルで動かす手順と、置き場所・使い方。何をどこまでテストで確かめるか、いつ動かすか、テストデータの扱いは [テスト戦略](../strategies/test-strategy.md) に書く。ここは、動かし方だけを書く。
 
 ## 実行する
 
@@ -32,16 +32,17 @@ pnpm test src/app/api/qiita
 | 単体 | `src/schemas/`（`env`・`qiita`）                                                | `src/schemas/*.schemas.test.ts`   |
 | 結合 | `/api/qiita`（`src/app/api/qiita/route.ts`）。成功・502・500 の返し方を確かめる | `src/app/api/qiita/route.test.ts` |
 
-## 書くときの決まり
+## 書くときの使い方
 
-- ネットワークに出ない。`/api/qiita` のテストは、`fetch` をテストの中の固定のデータに差し替えて呼ぶ
-- `QIITA_TOKEN` は、`vi.stubEnv` で渡すダミーの値を使う。本物のトークンは、テストにも CI のシークレットにも置かない。`.env.local` は、テストが読まない
+テストデータと環境の方針は、[テスト戦略](../strategies/test-strategy.md) の「テストデータと環境」に従う。ここには、このリポジトリでの使い方だけを書く。
+
+- `fetch` は `vi.stubGlobal`、`QIITA_TOKEN` は `vi.stubEnv` で差し替える（例：`src/app/api/qiita/route.test.ts`）
+- `.env.local` は、テストが読まない。値は、テストの中で渡す
 - 環境変数とモックは、テストごとに元へ戻る（`vitest.config.ts` の `unstubEnvs`・`restoreMocks`）。前のテストの設定が次へ残らない
-- 落ちたテストを通すために、テストのほうを書き換えるときは、理由を PR に書く（[テスト戦略](../strategies/test-strategy.md) の「AI が書いたテストの扱い」）
 
 ## CI で動くもの
 
-PR の CI（`.github/workflows/ci.yml`）の `unit-test` ジョブが、`basic-quality`（Lint・prettier・型検査）の後に `pnpm run test` を実行する。落ちたときは、PR のチェックが失敗する。ドラフトの PR では動かず、解除したときと、その後のコミットで動く。
+PR の CI では、`.github/workflows/ci.yml` の `unit-test` ジョブが `pnpm run test` を実行する。動かすタイミングは、[テスト戦略](../strategies/test-strategy.md) の「いつ動かすか」に従う。
 
 ## `test:workflows` との違い
 
@@ -49,4 +50,4 @@ PR の CI（`.github/workflows/ci.yml`）の `unit-test` ジョブが、`basic-q
 
 ## Node の版
 
-テストは Node 20 以上で動く。ローカルと CI のどちらでも、Node の版は変えていない。最新の Vitest は Node 22.12 以上を要求するため使っていない（理由は [ADR](../adr/2026-12-21-test-tool.md)）。
+テストは Node 20.19 以上で動く。Vitest 本体の `engines` は Node 20 以上だが、`pnpm-lock.yaml` で解決される Vite の `engines`（`^20.19.0 || >=22.12.0`）が、20.19 以上を求めるため。Vitest の版を選んだ理由は [ADR](../adr/2026-12-21-test-tool.md) に書く。
