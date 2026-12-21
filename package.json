@@ -16,6 +16,7 @@
     "audit:ci": "npx audit-ci --config audit-ci.json",
     "audit:fix": "pnpm audit --audit-level=moderate",
     "check:workflows": "node scripts/check-workflows.js",
+    "test": "vitest run",
     "test:workflows": "node scripts/test-commands.js",
     "release": "standard-version"
   },
@@ -49,7 +50,8 @@
     "prettier": "^3.8.3",
     "prettier-plugin-tailwindcss": "^0.8.0",
     "standard-version": "^9.5.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.12"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [

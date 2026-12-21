@@ -49,6 +49,38 @@ jobs:
       - name: Run TypeScript type check
         run: pnpm run type-check
 
+  # 単体テストと結合テスト（/api/qiita）。Lint・型検査と失敗の原因を分けて見られるよう、別のジョブにする
+  unit-test:
+    name: 単体・結合テスト
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    needs: basic-quality
+
+    steps:
+      - name: コードを取得
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: pnpm を準備
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      # vitest 4.1.x が使う Vite は Node 20.19 以上を求める。"20" は最新の 20.x を取るため満たす。最新の vitest 5 は Node 22.12 以上が要るため、使わない（docs/adr/2026-12-21-test-tool.md）
+      - name: Node.js を準備
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "20"
+
+      - name: 依存パッケージをインストール
+        run: pnpm install --frozen-lockfile
+
+      # テストは Qiita API をテストの中の固定データに差し替え、ダミーの QIITA_TOKEN を使う。シークレットは渡さない
+      - name: テストを実行
+        run: pnpm run test
+
   # ビルドテスト
   build:
     name: Build Test

@@ -47,3 +47,6 @@ src/features/notes/
 | フックのファイル         | `use` + PascalCase             | `useNotes.ts`                          |
 | 機能のディレクトリ       | 小文字（複数語はケバブケース） | `notes/`・`production/`                |
 | 接尾辞付きのファイル     | 対象名 + 接尾辞                | `Notes.constants.ts`・`env.schemas.ts` |
+| テストのファイル         | 対象名 + `.test.ts`            | `date.utils.test.ts`・`route.test.ts`  |
+
+テストのファイルは、対象の隣に置く（`src/utils/date.utils.ts` の隣に `src/utils/date.utils.test.ts`）。置いた場所は、`vitest.config.ts` の `include`（`src/**/*.test.ts`）で拾われる。実行の手順は [`docs/runbook/testing.md`](../../docs/runbook/testing.md) を見る。
