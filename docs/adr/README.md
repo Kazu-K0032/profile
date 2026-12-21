@@ -20,6 +20,7 @@
 | [2026-10-11](2026-10-11-skill-icons.md)               | skill-icons: スキルのアイコンは skill-icons の形にそろえる                                                     | 承認済み |
 | [2026-10-11](2026-10-11-career-granularity.md)        | career-granularity: About の経歴は同じ時期の短期案件を 1 項目にまとめる                                        | 承認済み |
 | [2026-12-21](2026-12-21-git-hooks.md)                 | git-hooks: Git フックは husky から lefthook へ移す                                                             | 承認済み |
+| [2026-12-21](2026-12-21-test-tool.md)                 | test-tool: テストのツールは Vitest 4.1.x にする                                                                | 承認済み |
 
 ## 書き方
 

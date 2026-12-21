@@ -146,6 +146,7 @@ profile/
 ├── cspell.json                           # スペルチェックの設定と除外語（VS Code の拡張機能と CI が共有）
 ├── env.example                           # 環境変数のテンプレート（.env.local にコピーして使う）
 ├── lefthook.yml                          # Lint・整形のツール（編集後のフックが使う）と、コミット前の検査・コミットのメッセージの検査の定義
+├── vitest.config.ts                      # テストの設定（探すファイル・`@/` の別名）。実行の手順は docs/runbook/testing.md
 └── README.md
 ```
 
