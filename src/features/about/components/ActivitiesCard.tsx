@@ -25,7 +25,7 @@ export default function ActivitiesCard() {
             >
               <Image
                 src={activity.icon}
-                alt={activity.alt}
+                alt=""
                 width={24}
                 height={24}
                 unoptimized

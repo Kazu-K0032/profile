@@ -30,7 +30,7 @@ export default function SkillsCard() {
             <div key={index} className={aboutStyles.skillBadge}>
               <Image
                 src={skill.icon}
-                alt={skill.alt}
+                alt=""
                 width={16}
                 height={16}
                 unoptimized
@@ -54,7 +54,7 @@ export default function SkillsCard() {
             <div key={index} className={aboutStyles.skillBadge}>
               <Image
                 src={skill.icon}
-                alt={skill.alt}
+                alt=""
                 width={16}
                 height={16}
                 unoptimized
@@ -78,7 +78,7 @@ export default function SkillsCard() {
             <div key={index} className={aboutStyles.skillBadge}>
               <Image
                 src={skill.icon}
-                alt={skill.alt}
+                alt=""
                 width={16}
                 height={16}
                 unoptimized

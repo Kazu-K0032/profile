@@ -23,13 +23,11 @@ export default function HobbiesCard() {
           <li key={index} className="flex items-center gap-3">
             <Image
               src={
-                hobby.name === "友人と遊ぶ" &&
-                mounted &&
-                resolvedTheme === "dark"
-                  ? "/icon/icon_friend-dark.svg"
+                hobby.darkIcon && mounted && resolvedTheme === "dark"
+                  ? hobby.darkIcon
                   : hobby.icon
               }
-              alt={hobby.alt}
+              alt=""
               width={24}
               height={24}
               className={`${getIconSize("xl")} dark:invert`}
