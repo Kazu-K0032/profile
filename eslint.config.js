@@ -77,6 +77,10 @@ const eslintConfig = defineConfig([
   {
     // react のルールは eslint-config-next が一部の拡張子にだけ読み込むため、JSX を書くファイルに絞る
     files: ["**/*.{jsx,tsx}"],
+    // 検査の対象は既定では <a> だけのため、Next.js のリンクの部品（Link）も足す
+    settings: {
+      linkComponents: [{ name: "Link", linkAttribute: "href" }],
+    },
     rules: {
       // 新しいタブで開くリンクに rel="noopener noreferrer" が無いと、古いブラウザでは、開いた先のページが元のタブを操作できるため。cspell:ignore noopener noreferrer
       "react/jsx-no-target-blank": "error",
