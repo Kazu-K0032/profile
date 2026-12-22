@@ -49,4 +49,8 @@ export const NAVIGATION_TABS: NavigationTab[] = [
 /**
  * ローカルストレージ
  */
-export const STORAGE_KEY = "qiitaArticles";
+// 目的: 公開済みの記事だけを返す修正（Issue#84）より前に保存した控えを、使わないようにする
+// 理由: 控えは 1 時間残り、修正前の控えには限定共有など公開済みでない記事が入っている
+// 対応: 保存のキー名に版を付けて変える。古いキーの控えは読まれず、タブを閉じると消える
+// 控えの形を変えたときも、同じように版を上げる
+export const STORAGE_KEY = "qiitaArticles:v2";
