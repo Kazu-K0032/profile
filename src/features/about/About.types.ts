@@ -4,6 +4,8 @@
 export interface ProfileInfo {
   name: string;
   description: string;
+  icon: string; // アイコン画像のパス
+  iconAlt: string; // アイコン画像の代替テキスト
 }
 
 /**
