@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo } from "react";
-import Loading from "@/components/Loading";
 import { NAVIGATION_TABS } from "@/constants/globals.constants";
 import { About } from "@/features/about";
 import { Header } from "@/features/header";
@@ -17,7 +16,7 @@ interface HomeClientProps {
 
 export default function HomeClient({ initialTab }: HomeClientProps) {
   // タブ状態管理フックを使用
-  const { currentPage, isInitialized, handleNavClick } = useTabState({
+  const { currentPage, handleNavClick } = useTabState({
     initialTab,
   });
 
@@ -25,22 +24,6 @@ export default function HomeClient({ initialTab }: HomeClientProps) {
   const currentTab = useMemo(() => {
     return NAVIGATION_TABS.find((tab) => tab.key === currentPage);
   }, [currentPage]);
-
-  // 初期化が完了するまでローディング表示
-  if (!isInitialized) {
-    return (
-      <div
-        suppressHydrationWarning={true}
-        className="c-bg-primary min-h-screen"
-      >
-        <main className="px-8 pt-8 pb-16">
-          <div className="mx-auto max-w-4xl">
-            <Loading />
-          </div>
-        </main>
-      </div>
-    );
-  }
 
   return (
     <div className="c-bg-primary min-h-screen">

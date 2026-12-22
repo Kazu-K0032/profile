@@ -41,7 +41,7 @@ export default function Navigation({
         {navigationTabs.map((tab) => (
           <li key={tab.key}>
             <button
-              onClick={() => handleNav(tab.key as NavigationTabKey)}
+              onClick={() => handleNav(tab.key)}
               className={getNavigationButtonClasses(currentPage === tab.key)}
             >
               {tab.title}
