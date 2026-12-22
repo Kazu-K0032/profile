@@ -25,6 +25,7 @@ export interface Activity {
   icon: string;
   alt: string;
   url: string;
+  iconClassName?: string;
 }
 
 /**

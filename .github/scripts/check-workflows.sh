@@ -39,11 +39,18 @@ for f in "${files[@]}"; do
     status=1
   fi
 
+  # jq の失敗を見逃さないよう、先に変数で受ける（while へ直接つなぐと、終了コードを確かめられない）
+  if ! jobs=$(jq -r '(.jobs // {}) | to_entries[] | select(.value.uses == null and .value["timeout-minutes"] == null) | .key' <<< "$json"); then
+    echo "::error file=$f::jobs を読めない（jobs の下に、ジョブでない値がある可能性）"
+    status=1
+    continue
+  fi
+
   while IFS= read -r job; do
     [ -z "$job" ] && continue
     echo "::error file=$f::ジョブ $job に timeout-minutes が無い"
     status=1
-  done < <(jq -r '(.jobs // {}) | to_entries[] | select(.value.uses == null and .value["timeout-minutes"] == null) | .key' <<< "$json")
+  done <<< "$jobs"
 done
 
 if [ "$status" -eq 0 ]; then

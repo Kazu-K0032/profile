@@ -15,10 +15,10 @@ export default function Notes() {
     currentArticles,
     totalPages,
     sortOption,
-    setSortOption,
+    handleSortChange,
     handlePrevPage,
     handleNextPage,
-    fetchQiitaData,
+    handleRetry,
   } = useNotes();
 
   return (
@@ -32,11 +32,17 @@ export default function Notes() {
       </div>
 
       {isLoading ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/30 backdrop-blur-sm dark:bg-gray-900/50">
+        // 読み込み中もヘッダーを操作できるよう、本文の領域の中にだけ表示する
+        <div
+          role="status"
+          className="flex min-h-[400px] items-center justify-center"
+        >
           <div className="flex items-center gap-4">
             <div className={notesStyles.spinner}></div>
             <p className="text-lg font-medium text-gray-800 dark:text-gray-200">
-              Loading{loadingText}
+              Loading
+              {/* 点の数は 0.5 秒ごとに変わる。そのたびに読み上げられないよう、読み上げから隠す */}
+              <span aria-hidden="true">{loadingText}</span>
             </p>
           </div>
         </div>
@@ -63,9 +69,7 @@ export default function Notes() {
             </h3>
             <p className="mb-4 text-rose-600 dark:text-rose-400">{error}</p>
             <button
-              onClick={() => {
-                fetchQiitaData();
-              }}
+              onClick={handleRetry}
               className="rounded-lg bg-rose-500 px-6 py-2 text-white transition-colors hover:bg-rose-600 focus:ring-2 focus:ring-rose-400 focus:ring-offset-2 focus:outline-none dark:bg-rose-600 dark:hover:bg-rose-700"
             >
               再試行
@@ -78,7 +82,7 @@ export default function Notes() {
           <div className="mb-6 flex justify-end">
             <SortSelector
               sortOption={sortOption}
-              onSortChange={setSortOption}
+              onSortChange={handleSortChange}
             />
           </div>
 
@@ -106,10 +110,8 @@ export default function Notes() {
             className={`grid ${getSpacingSize("lg")} md:grid-cols-2 lg:grid-cols-1`}
           >
             {currentArticles.map((article) => (
-              <div
-                key={article.id}
-                className="group h-full transform transition-transform duration-200 hover:translate-y-1"
-              >
+              // この枠は動かさない。ホバーを受ける枠が動くと、カードの端で震えるため
+              <div key={article.id} className="group h-full">
                 {/* 記事カード */}
                 <Article {...article} site="Qiita" />
               </div>

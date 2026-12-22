@@ -1,10 +1,12 @@
 import { STORAGE_KEY } from "@/constants/globals.constants";
+import { QIITA_CLIENT_TIMEOUT_MS } from "@/constants/qiita.constants";
 import {
   qiitaArticleListSchema,
   type QiitaArticle,
 } from "@/schemas/qiita.schemas";
 
 const QIITA_ENDPOINT = "/api/qiita";
+const FETCH_FAILED_MESSAGE = "記事の取得に失敗しました";
 
 /**
  * Qiita APIから記事を取得する
@@ -12,11 +14,20 @@ const QIITA_ENDPOINT = "/api/qiita";
  * @throws {Error} API呼び出しに失敗した場合
  */
 export const fetchQiitaArticles = async () => {
-  const res = await fetch(QIITA_ENDPOINT);
-  const data = await res.json();
+  let res: Response;
+  let data;
+  try {
+    res = await fetch(QIITA_ENDPOINT, {
+      signal: AbortSignal.timeout(QIITA_CLIENT_TIMEOUT_MS),
+    });
+    data = await res.json();
+  } catch (error) {
+    // 通信の失敗・時間切れ・JSON でない応答。画面に英語の内部の文言を出さないため、置き換える
+    throw new Error(FETCH_FAILED_MESSAGE, { cause: error });
+  }
 
   if (!res.ok) {
-    throw new Error(data.error || "記事の取得に失敗しました");
+    throw new Error(data?.error || FETCH_FAILED_MESSAGE);
   }
 
   // 内部APIだが中間者改竄や不整合への防御として外部入力扱いでZod検証する
@@ -41,10 +52,11 @@ export const fetchQiitaArticles = async () => {
  * @returns {QiitaArticle[] | null} キャッシュされた記事の配列、キャッシュが無効または存在しない場合はnull
  */
 export const getCachedArticles = (): QiitaArticle[] | null => {
-  const cachedData = sessionStorage.getItem(STORAGE_KEY);
-  if (!cachedData) return null;
-
   try {
+    // サイトのデータの保存を止めているブラウザは、読むだけでも例外を投げる
+    const cachedData = sessionStorage.getItem(STORAGE_KEY);
+    if (!cachedData) return null;
+
     const parsed = JSON.parse(cachedData);
 
     if (typeof parsed?.timestamp !== "number") return null;
@@ -70,11 +82,16 @@ export const getCachedArticles = (): QiitaArticle[] | null => {
  * @returns {void}
  */
 export const cacheArticles = (articles: QiitaArticle[]) => {
-  sessionStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify({
-      articles,
-      timestamp: Date.now(),
-    })
-  );
+  try {
+    sessionStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        articles,
+        timestamp: Date.now(),
+      })
+    );
+  } catch (error) {
+    // 保存できなくても、取得した記事は表示する
+    console.warn("記事を保存できませんでした:", error);
+  }
 };

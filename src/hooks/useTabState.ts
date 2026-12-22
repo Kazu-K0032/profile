@@ -9,25 +9,21 @@ interface UseTabStateProps {
 
 interface UseTabStateReturn {
   currentPage: NavigationTabKey;
-  isInitialized: boolean;
   handleNavClick: (page: NavigationTabKey) => void;
 }
 
 /**
  * タブ状態管理フック
- * タブの切り替え、初期化、URLパラメータとの同期を管理
+ * タブの切り替えと、URLパラメータとの同期を管理
  * @returns {UseTabStateReturn} タブ状態管理フックの戻り値
  * @property {NavigationTabKey} currentPage 現在のタブ
- * @property {boolean} isInitialized 初期化状態
  * @property {function} handleNavClick ナビゲーションクリックハンドラー
  */
 export const useTabState = ({
   initialTab,
 }: UseTabStateProps): UseTabStateReturn => {
-  // 現在のタブ
+  // 現在のタブ。サーバーが返す HTML に本文を含めるため、最初から initialTab を描画する
   const [currentPage, setCurrentPage] = useState<NavigationTabKey>(initialTab);
-  // 初期化状態
-  const [isInitialized, setIsInitialized] = useState(false);
   // ルーター
   const router = useRouter();
   // 検索パラメータ
@@ -50,8 +46,7 @@ export const useTabState = ({
   );
 
   /**
-   * コンポーネントマウント時の初期化処理
-   * URLパラメータのみを使用
+   * URL の変化に合わせて、表示するタブをそろえる
    */
   useEffect(() => {
     const urlTab = searchParams.get("tab") as NavigationTabKey;
@@ -66,14 +61,10 @@ export const useTabState = ({
       // URLパラメータがない場合はデフォルトタブを使用
       setCurrentPage(initialTab);
     }
-
-    // 初期化フラグは1度だけ立てる（命名と挙動の整合性確保）
-    if (!isInitialized) setIsInitialized(true);
-  }, [searchParams, initialTab, isInitialized]);
+  }, [searchParams, initialTab]);
 
   return {
     currentPage,
-    isInitialized,
     handleNavClick,
   };
 };

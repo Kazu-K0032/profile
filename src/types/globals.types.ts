@@ -1,18 +1,19 @@
 /**
+ * ナビゲーションタブのキー型
+ */
+export type NavigationTabKey = "About" | "Production" | "Notes";
+
+/**
  * ナビゲーションタブの定義
  */
 export interface NavigationTab {
-  key: string;
+  key: NavigationTabKey;
   title: string;
   subtitle: string;
   description?: string;
-  href: string;
+  // タブの判定は key との完全一致のため、href の大文字・小文字も key にそろえる
+  href: `/?tab=${NavigationTabKey}`;
 }
-
-/**
- * ナビゲーションタブのキー型
- */
-export type NavigationTabKey = NavigationTab["key"];
 
 /**
  * テーマモードの型

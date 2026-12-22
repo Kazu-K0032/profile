@@ -64,8 +64,16 @@ export default function ThemeToggle() {
   const isDark = resolvedTheme === THEME_MODES.DARK;
 
   return (
-    <button onClick={toggleTheme} className={getThemeToggleClasses(isDark)}>
-      <span className="text-lg">{isDark ? "🌙" : "☀️"}</span>
+    <button
+      onClick={toggleTheme}
+      className={getThemeToggleClasses(isDark)}
+      aria-label={
+        isDark ? "ライトモードに切り替える" : "ダークモードに切り替える"
+      }
+    >
+      <span className="text-lg" aria-hidden="true">
+        {isDark ? "🌙" : "☀️"}
+      </span>
     </button>
   );
 }

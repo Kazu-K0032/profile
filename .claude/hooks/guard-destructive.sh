@@ -46,15 +46,24 @@ fi
 joined=${command//$'\r'/}
 joined=${joined//\\$'\n'/}
 joined=${joined//\`$'\n'/ }
-# 照合には、引用符・バッククォート・\ を取り除いた文字列を使う。rm "-rf"・"rm" -rf・r\m のように、シェルが同じ語にする形も検出するため
-unquoted=$(printf '%s\n%s' "$command" "$joined" | tr -d "\"'\`\\\\")
+# 照合には、引用符・バッククォート・\ を取り除いた文字列を使う。rm "-rf"・"rm" -rf・r\m のように、シェルが同じ語にする形も検出するため。
+# 空の値（""・''）は、引用符を取り除くと消えるため、先に仮の語へ置き換える。git config core.hooksPath "" を値の書き込みと判定するため。
+# jq が無いときの文字列では \"\" の形になるため、\ 付きも置き換える
+unquoted=$(printf '%s\n%s' "$command" "$joined" |
+  sed -E "s/(^|[[:space:]=])(\\\\?\"\\\\?\"|'')([[:space:];&|()<>\"'\\\\]|$)/\1EMPTY\3/g" |
+  tr -d "\"'\`\\\\")
 # git とサブコマンドの間に置けるオプション（-C <場所>・-c <設定>・--git-dir=<場所>・--no-pager など）を除く。
 # git -C . restore のように挟むと、git restore の形のパターンに当たらず、確認なしで通るため
 stripped=$(printf '%s' "$unquoted" | sed -E 's/(^|[^[:alnum:]_-])[Gg][Ii][Tt](([[:space:]]+(-C|-c|--git-dir|--work-tree|--namespace|--config-env)([[:space:]]+|=)[^[:space:];&|]+)|([[:space:]]+(-p|-P|--paginate|--no-pager|--bare|--no-replace-objects|--no-optional-locks|--literal-pathspecs|--glob-pathspecs|--noglob-pathspecs|--icase-pathspecs)))+([[:space:]]|$)/\1git\8/g')
 # -C "My Project" のように値に空白がある形や、上の一覧に無いオプションは、オプションの終わりが分からない。
-# そのため、git にオプションが付く形は、同じコマンドの中のサブコマンドの手前までをまとめて除いた形も照合する
-loose=$(printf '%s' "$unquoted" | sed -E 's/(^|[^[:alnum:]_-])[Gg][Ii][Tt][[:space:]]+-[^;&|]*[[:space:]](reset|checkout|switch|restore|config|clean|push)([[:space:];&|()<>]|$)/\1git \2\3/g')
-normalized=$stripped$'\n'$loose
+# そのため、git にオプションが付く形は、同じコマンドの中のサブコマンドの手前までをまとめて除いた形も照合する。
+# サブコマンドの語ごとに作るのは、まとめて作ると最後に現れた語だけが残り、手前にある本当のサブコマンドを見逃すため
+normalized=$stripped
+if [[ $unquoted =~ [Gg][Ii][Tt][[:space:]]+- ]]; then
+  for sub in reset checkout switch restore config clean push branch tag stash worktree rm; do
+    normalized+=$'\n'$(printf '%s' "$unquoted" | sed -E 's/(^|[^[:alnum:]_-])[Gg][Ii][Tt][[:space:]]+-[^;&|]*[[:space:]]('"$sub"')([[:space:];&|()<>]|$)/\1git \2\3/g')
+  done
+fi
 
 # オプションは語として当てる。語の途中で当てると、ブランチ名（issues/12-fix-typo）にも当たるため。
 # 語の終わりは、空白・行末のほか ; & | ( ) < > でも区切る。rm -rf;echo や (git push --force) を見逃さないため。
@@ -64,6 +73,12 @@ end_ps='([[:space:]:;&|()<>]|$)'
 # オプションの手前は、同じコマンドの中（; & | の手前まで）を探す。オプションはファイル名の後ろにも置けるため。
 # リダイレクト（2>&1・&>log）の & は越えて探す。rm 2>&1 -rf build を見逃さないため
 pre='(([^;&|]|>&|&>)*[[:space:]])?'
+# gh のサブコマンドの間に置ける、リポジトリを指定するオプション
+gh_repo='([[:space:]]+(-R|--repo)([[:space:]]+|=)[^[:space:];&|]+)*'
+# xargs と、渡すコマンドの間に置けるオプション。値を別の語で渡すもの（-n 1・-I {} など）は、値の語まで含める。
+# 値を取らないオプションの後ろの語まで含めないのは、xargs -0 echo rm のような、消さないコマンドに当てないため。
+# オプションの文字の並びと procs は、辞書に無い語として出るため、検出から外す。cspell:ignore Ldas procs
+xargs_opts='([[:space:]]+(-[a-zA-Z0-9]*[nIPLdasE]|--(max-args|max-procs|max-lines|max-chars|delimiter|arg-file))[[:space:]]+[^[:space:];&|]+|[[:space:]]+-[^[:space:];&|]+)*'
 
 patterns=(
 # -r・-R・-f（--recursive・--force）のどれかが付いた rm。再帰削除・強制削除はファイル復元ができない
@@ -77,7 +92,8 @@ patterns=(
 # 未コミットの変更を作業ツリーから戻す。消した変更は履歴に残らず、戻せない。
 # ブランチを切り替えるだけの checkout・switch は当てない。ファイル名だけを渡す形（git checkout a.txt）はブランチ名と見分けられず、当たらない。
 # restore は --staged だけの形（ステージから外すだけ）も当たる
-'git[[:space:]]+checkout[[:space:]]+'"$pre"'(--|\.|-[a-zA-Z]*f[a-zA-Z]*|--force)'"$end"
+# . で始まる語は、ブランチ名に使えないためパスと分かる（./src・../x・.github など）
+'git[[:space:]]+checkout[[:space:]]+'"$pre"'(--|\.[^[:space:];&|()<>]*|-[a-zA-Z]*f[a-zA-Z]*|--force)'"$end"
 'git[[:space:]]+switch[[:space:]]+'"$pre"'(-[a-zA-Z]*f[a-zA-Z]*|--force|--discard-changes)'"$end"
 'git[[:space:]]+restore'"$end"
 # Git の設定を書き換える。core.hooksPath などで、フックを外せる。Edit(./.git/**) の deny は git コマンドに効かないため、ここで見る。
@@ -92,11 +108,32 @@ patterns=(
 'git[[:space:]]+push[[:space:]]+'"$pre"'(-[a-zA-Z]*[fd][a-zA-Z]*|--for[a-z-]*(=[^[:space:];&|()<>]*)?|--de[a-z]*|--mi[a-z]*|--pru[a-z]*)'"$end"
 # +<ブランチ> は強制上書き、:<ブランチ> はリモートの削除になる
 'git[[:space:]]+push[[:space:]]+'"$pre"'[+:][^[:space:];&|()<>]'
+# ここから下は、線引き（.claude/rules/permissions.md）で削除として禁止する操作。deny は bash -c などで包むと止まらないため、ここでも当てる
+# ブランチ・タグ・stash・作業ツリーの削除と、追跡中のファイルの削除
+'git[[:space:]]+branch[[:space:]]+'"$pre"'(-[a-zA-Z]*d[a-zA-Z]*|--del[a-z]*)'"$end"
+'git[[:space:]]+tag[[:space:]]+'"$pre"'(-[a-zA-Z]*d[a-zA-Z]*|--del[a-z]*)'"$end"
+'git[[:space:]]+stash[[:space:]]+(drop|clear)'"$end"
+'git[[:space:]]+worktree[[:space:]]+remove'"$end"
+'git[[:space:]]+rm'"$end"
+# オプションの無い rm・rmdir・unlink。npm rm などに当てないよう、コマンドの位置にあるものだけを見る。cspell:ignore execdir
+# シェルに渡す -c は、-lc・-ec のようにほかの 1 文字のオプションとまとめて書けるため、c で終わる形も当てる
+'(^|[;&|()][[:space:]]*|(^|[[:space:]])(-[a-zA-Z]*c|-exec|-execdir|then|do|else|sudo|xargs'"$xargs_opts"')[[:space:]]+)([^[:space:];&|]*/)?(rm|rmdir|unlink)'"$end"
+'(^|[^[:alnum:]_-])find[[:space:]]+'"$pre"'-delete'"$end"
+# GitHub 上の削除
+'(^|[^[:alnum:]_-])gh'"$gh_repo"'[[:space:]]+(repo([[:space:]]+(deploy-key|autolink))?|issue|label|cache|run|gist|release|secret|variable|ssh-key|gpg-key|project|codespace)'"$gh_repo"'[[:space:]]+([a-z]+-)?(delete|remove)'
+'(^|[^[:alnum:]_-])gh'"$gh_repo"'[[:space:]]+(issue|pr)'"$gh_repo"'[[:space:]]+(comment|close|merge)[[:space:]]+'"$pre"'(--delete-last|--delete-branch)'
+# -d は --delete-branch の短い形。-dc のように、ほかの 1 文字のオプションとまとめて書く形も当てる
+'(^|[^[:alnum:]_-])gh'"$gh_repo"'[[:space:]]+pr'"$gh_repo"'[[:space:]]+(close|merge)[[:space:]]+'"$pre"'-[a-zA-Z]*d[a-zA-Z]*(=[^[:space:];&|()<>]*)?'"$end"
+'(^|[^[:alnum:]_-])gh[[:space:]]+api[[:space:]]+'"$pre"'(-X|--method)[[:space:]=]*delete'"$end"
 )
 
 for p in "${patterns[@]}"; do
+# grep の終了コードは、1 が不一致、2 以上が失敗。失敗を不一致と扱うと、正規表現が壊れたパターンが黙って素通りになる
+rc=0
 # printf | grep -q の形にしない。長いコマンドで grep が先に終わると printf が失敗し、pipefail で不一致と扱われるため
-if grep -qiE "$p" <<<"$normalized"; then
+grep -qiE "$p" <<<"$normalized" || rc=$?
+[ "$rc" -le 1 ] || ask_fallback "検出パターンの正規表現が壊れていて、判定できない"
+if [ "$rc" -eq 0 ]; then
     command -v jq >/dev/null 2>&1 || ask_fallback "jq が無く、JSON から簡易に取り出したコマンドで判定した。破壊的な操作の可能性がある"
     jq -n --arg cmd "$command" '{
     hookSpecificOutput: {

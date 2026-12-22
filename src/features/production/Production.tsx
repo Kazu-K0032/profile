@@ -33,6 +33,8 @@ export default function Production() {
       </div>
       {isOpen && selectedItem && (
         <ProductionModal
+          // 制作物が変わったら、ページ番号などの状態を作り直す
+          key={selectedItem.id}
           isOpen={isOpen}
           onClose={closeModal}
           title={selectedItem.title}
@@ -66,7 +68,7 @@ export default function Production() {
                   </div>
                   <p
                     className={cn(
-                      "text-sm leading-6",
+                      "text-sm leading-6 whitespace-pre-line",
                       "text-gray-700 dark:text-gray-200"
                     )}
                   >

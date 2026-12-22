@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/utils/cn.utils";
 import type { ProductionMarkdownPage } from "../Production.types";
 
@@ -34,7 +34,7 @@ function renderInline(text: string): React.ReactNode {
         href={regexResult[2]}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-blue-600 underline"
+        className="text-blue-600 underline dark:text-blue-400"
       >
         {regexResult[1]}
       </a>
@@ -84,7 +84,8 @@ function renderMarkdownLikeContent(content?: string[]) {
       elements.push(
         <p
           key={`p-${elements.length}`}
-          className="text-sm leading-7 text-gray-700 dark:text-gray-200"
+          // 行を分けて書いた内容は、表示でも改行する
+          className="text-sm leading-7 whitespace-pre-line text-gray-700 dark:text-gray-200"
         >
           {renderInline(paragraph.join("\n"))}
         </p>
@@ -205,11 +206,16 @@ export default function ProductionModal({
   const [visible, setVisible] = useState(false);
   // ページインデックス
   const [pageIndex, setPageIndex] = useState(0);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  // 閉じる予約のタイマー
+  const closeTimerRef = useRef<number | null>(null);
 
   // モーダルを閉じる（アニメーション後に実行）
   const handleClose = useCallback(() => {
+    // 閉じる操作を重ねても、予約は 1 つにする
+    if (closeTimerRef.current !== null) return;
     setVisible(false);
-    window.setTimeout(() => {
+    closeTimerRef.current = window.setTimeout(() => {
       onClose();
     }, 200);
   }, [onClose]);
@@ -220,33 +226,35 @@ export default function ProductionModal({
   useEffect(() => {
     if (!isOpen) return;
 
-    // サーバーサイドレンダリング時の考慮
-    if (typeof window === "undefined" || !document.body) return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    // 閉じた後にキーボードの操作位置を戻すため、開く前に選んでいた要素を控える
+    const opener = document.activeElement;
+    // showModal で開くと、中へのフォーカスの移動と背後の操作の無効化をブラウザが行う
+    dialog.showModal();
 
     // 背景のスクロールを無効化
     const originalStyle = window.getComputedStyle(document.body).overflow;
     document.body.style.overflow = "hidden";
-
-    // エスケープキーでモーダルを閉じる
-    const controller = new AbortController();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") handleClose();
-    };
-    window.addEventListener("keydown", onKey, { signal: controller.signal });
 
     // モーダルを開く
     const raf = window.requestAnimationFrame(() => setVisible(true));
 
     return () => {
       // 背景のスクロールを復元
-      if (typeof window !== "undefined" && document.body) {
-        document.body.style.overflow = originalStyle;
-      }
-      controller.abort();
+      document.body.style.overflow = originalStyle;
       window.cancelAnimationFrame(raf);
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
       setVisible(false);
+      dialog.close();
+      // 押したボタンが画面の外にあっても、読んでいた位置からページを動かさない
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
     };
-  }, [isOpen, handleClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -256,17 +264,26 @@ export default function ProductionModal({
   const currentPage = pageIndex > 0 ? pages[pageIndex - 1] : undefined;
 
   return (
-    <div
+    <dialog
+      ref={dialogRef}
       className={cn(
-        "fixed inset-0 z-50 flex items-center justify-center",
+        "fixed inset-0 z-50 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center",
+        "border-0 p-0 text-inherit backdrop:bg-transparent",
         "bg-black/50 backdrop-blur-sm",
         "transition-opacity duration-200",
         visible ? "opacity-100" : "opacity-0"
       )}
-      role="dialog"
-      aria-modal="true"
       aria-label={title || "Modal dialog"}
       onClick={handleClose}
+      onCancel={(e) => {
+        // Escape でも、閉じるボタンと同じく動きを付けて閉じる
+        e.preventDefault();
+        handleClose();
+      }}
+      onClose={() => {
+        // ブラウザが直接閉じたとき（Escape の連打など）も、画面の状態を合わせる
+        if (!dialogRef.current?.open) onClose();
+      }}
     >
       <div
         className={cn(
@@ -294,8 +311,8 @@ export default function ProductionModal({
             aria-label="Close"
             className={cn(
               "inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium",
-              "text-black hover:bg-gray-100 focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 focus:outline-none",
-              "dark:text-white dark:hover:bg-gray-800 dark:focus:ring-offset-0"
+              "text-black hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:outline-none",
+              "dark:text-white dark:hover:bg-gray-800 dark:focus-visible:ring-offset-0"
             )}
           >
             <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4">
@@ -310,89 +327,89 @@ export default function ProductionModal({
             <span className="hidden md:inline">閉じる</span>
           </button>
         </div>
-        <div className="flex min-h-0 flex-1 flex-col px-4 pb-6 md:grid md:h-[calc(80vh-75px)] md:grid-cols-2 md:gap-8 md:overflow-hidden md:px-8">
-          <div className="flex shrink-0 items-center justify-center md:h-full">
-            <div className="w-full max-w-[350px] md:max-w-none">{leftSlot}</div>
-          </div>
-          <div className="relative flex min-h-0 flex-1 flex-col pt-2 md:border-l md:border-gray-200 md:pt-0 md:pl-8 dark:md:border-neutral-800">
-            <div className="scrollbar-custom flex min-h-0 flex-1 flex-col overflow-y-auto md:overflow-hidden">
-              <div className="scrollbar-custom min-h-0 flex-1 overflow-x-hidden md:max-h-[calc(70vh-120px)] md:flex-1 md:overflow-y-auto">
-                {pageIndex === 0 || pages.length === 0 ? (
-                  rightSlot
-                ) : currentPage ? (
-                  <div className="max-w-none space-y-4">
-                    {currentPage.title && (
-                      <h2 className="text-lg font-bold text-black dark:text-white">
-                        {currentPage.title}
-                      </h2>
-                    )}
-                    {renderMarkdownLikeContent(currentPage.content)}
-                    {/* 資料の埋め込み（Google スライドなど） */}
-                    {currentPage.embedUrl && (
-                      <div className="aspect-video w-full overflow-hidden rounded-lg border border-gray-200 dark:border-neutral-800">
-                        <iframe
-                          src={currentPage.embedUrl}
-                          title={currentPage.title || title || "埋め込み資料"}
-                          className="h-full w-full"
-                          loading="lazy"
-                          allowFullScreen
-                        />
-                      </div>
-                    )}
-                  </div>
-                ) : null}
+        <div className="flex min-h-0 flex-1 flex-col px-4 pb-6 md:grid md:grid-cols-2 md:grid-rows-[minmax(0,1fr)_auto] md:gap-x-8 md:px-8">
+          {/* 高さの低い画面でも本文とページ送りが切れないよう、md 未満は画像と本文をまとめてスクロールする */}
+          <div className="scrollbar-custom min-h-0 flex-1 overflow-y-auto md:contents">
+            {/* 枠より縦に長い画像は、題に重ならないよう、上端にそろえて枠の中でスクロールする */}
+            <div className="scrollbar-custom flex items-center justify-center md:row-span-2 md:min-h-0 md:items-center-safe md:overflow-y-auto">
+              <div className="w-full max-w-[350px] md:max-w-none">
+                {leftSlot}
               </div>
             </div>
-            <div className="shrink-0 pt-2 md:sticky md:bottom-0 md:z-10 md:backdrop-blur dark:md:border-neutral-800 dark:md:bg-neutral-900/80">
-              <div className="flex items-center justify-between gap-3">
-                <button
-                  type="button"
-                  // 前のページに移動
-                  onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
-                  disabled={pageIndex === 0}
-                  className={cn(
-                    "w-max rounded-lg px-4 py-2 text-sm font-medium shadow-sm",
-                    pageIndex === 0
-                      ? "cursor-not-allowed bg-emerald-600/40 text-white/70"
-                      : "cursor-pointer bg-emerald-600 text-white hover:bg-emerald-500",
-                    "dark:bg-emerald-600 dark:hover:bg-emerald-500"
+            <div className="scrollbar-custom overflow-x-hidden pt-2 md:col-start-2 md:row-start-1 md:min-h-0 md:overflow-y-auto md:border-l md:border-gray-200 md:pt-0 md:pl-8 dark:md:border-neutral-800">
+              {pageIndex === 0 || pages.length === 0 ? (
+                rightSlot
+              ) : currentPage ? (
+                <div className="max-w-none space-y-4">
+                  {currentPage.title && (
+                    <h2 className="text-lg font-bold text-black dark:text-white">
+                      {currentPage.title}
+                    </h2>
                   )}
-                >
-                  前へ
-                </button>
-                <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 text-center text-sm font-medium text-gray-600 dark:text-gray-300">
-                  <span className="hidden md:inline">
-                    {pageIndex === 0 ? "概要" : currentPage?.title || ""}{" "}
-                  </span>
-                  <span>{`(${pageIndex + 1}/${totalPages})`}</span>
+                  {renderMarkdownLikeContent(currentPage.content)}
+                  {/* 資料の埋め込み（Google スライドなど） */}
+                  {currentPage.embedUrl && (
+                    <div className="aspect-video w-full overflow-hidden rounded-lg border border-gray-200 dark:border-neutral-800">
+                      <iframe
+                        src={currentPage.embedUrl}
+                        title={currentPage.title || title || "埋め込み資料"}
+                        className="h-full w-full"
+                        loading="lazy"
+                        allowFullScreen
+                      />
+                    </div>
+                  )}
+                </div>
+              ) : null}
+            </div>
+          </div>
+          <div className="relative shrink-0 pt-2 md:col-start-2 md:row-start-2 md:border-l md:border-gray-200 md:pl-8 dark:md:border-neutral-800">
+            <div className="flex items-center justify-between gap-3">
+              <button
+                type="button"
+                // 前のページに移動
+                onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
+                disabled={pageIndex === 0}
+                className={cn(
+                  "w-max rounded-lg px-4 py-2 text-sm font-medium shadow-sm",
+                  pageIndex === 0
+                    ? "cursor-not-allowed bg-emerald-600/40 text-white/70"
+                    : "cursor-pointer bg-emerald-600 text-white hover:bg-emerald-500"
+                )}
+              >
+                前へ
+              </button>
+              <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 text-center text-sm font-medium text-gray-600 dark:text-gray-300">
+                <span className="hidden md:inline">
+                  {pageIndex === 0 ? "概要" : currentPage?.title || ""}{" "}
                 </span>
-                <button
-                  type="button"
-                  // 次のページに移動
-                  onClick={() => {
-                    if (pageIndex >= totalPages - 1) {
-                      // 最後のページの場合は、モーダルを閉じる
-                      handleClose();
-                    } else {
-                      // 次のページに移動
-                      setPageIndex((p) => Math.min(totalPages - 1, p + 1));
-                    }
-                  }}
-                  className={cn(
-                    "w-max rounded-lg px-4 py-2 text-sm font-medium shadow-sm",
-                    pageIndex >= pages.length
-                      ? "cursor-pointer bg-rose-600 text-white hover:bg-rose-500"
-                      : "cursor-pointer bg-emerald-600 text-white hover:bg-emerald-500",
-                    "dark:bg-emerald-600 dark:hover:bg-emerald-500"
-                  )}
-                >
-                  {pageIndex >= pages.length ? "閉じる" : "次へ"}
-                </button>
-              </div>
+                <span>{`(${pageIndex + 1}/${totalPages})`}</span>
+              </span>
+              <button
+                type="button"
+                // 次のページに移動
+                onClick={() => {
+                  if (pageIndex >= totalPages - 1) {
+                    // 最後のページの場合は、モーダルを閉じる
+                    handleClose();
+                  } else {
+                    // 次のページに移動
+                    setPageIndex((p) => Math.min(totalPages - 1, p + 1));
+                  }
+                }}
+                className={cn(
+                  "w-max rounded-lg px-4 py-2 text-sm font-medium shadow-sm",
+                  pageIndex >= pages.length
+                    ? "cursor-pointer bg-rose-600 text-white hover:bg-rose-500"
+                    : "cursor-pointer bg-emerald-600 text-white hover:bg-emerald-500"
+                )}
+              >
+                {pageIndex >= pages.length ? "閉じる" : "次へ"}
+              </button>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

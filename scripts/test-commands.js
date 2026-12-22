@@ -9,6 +9,7 @@
  * - ESLint の動作確認
  * - TypeScript 型チェックの動作確認
  * - Prettier フォーマットチェックの動作確認
+ * - 単体・結合テストの動作確認
  * - アプリケーションビルドの動作確認
  * - セキュリティ監査の動作確認
  *
@@ -23,7 +24,7 @@ console.log("🧪 ワークフローコマンドの手動テスト開始...\n");
 const commands = [
   {
     name: "ESLint",
-    command: "pnpm run lint",
+    command: "pnpm run lint --max-warnings=0",
     description: "コード品質チェック",
   },
   {
@@ -37,13 +38,18 @@ const commands = [
     description: "コードフォーマットチェック",
   },
   {
+    name: "Test",
+    command: "pnpm run test",
+    description: "単体・結合テスト",
+  },
+  {
     name: "Build",
     command: "pnpm run build",
     description: "アプリケーションビルド",
   },
   {
     name: "Security Audit",
-    command: "pnpm audit",
+    command: "pnpm run audit:ci",
     description: "セキュリティ監査",
   },
 ];
@@ -66,13 +72,8 @@ commands.forEach(({ name, command, description }) => {
   } catch (error) {
     console.log(`❌ ${name}: 失敗`);
     console.log(`   エラー: ${error.message.split("\n")[0]}`);
-
-    // 一部のコマンドは失敗しても問題ない場合がある
-    if (name === "Security Audit" && error.status === 1) {
-      console.log(
-        "   ⚠️  セキュリティ監査で脆弱性が見つかりました（予想される動作）"
-      );
-    }
+    // 失敗を後続のコマンドや自動の実行が分かるように、終了コードで返す
+    process.exitCode = 1;
   }
 
   console.log("");

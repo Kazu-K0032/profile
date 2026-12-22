@@ -16,6 +16,8 @@ permissions: {}
 jobs:
   sync:
     name: ラベル同期
+    # labels.yml に無いラベルは消すため、main 以外からの手動実行では動かさない
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

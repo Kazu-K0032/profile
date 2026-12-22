@@ -21,7 +21,7 @@ export default function Pagination({
       <button
         onClick={onPrevPage}
         disabled={currentPage === 1}
-        className={`btn-secondary disabled:btn-disabled ${getButtonSize("md")}`}
+        className={`btn-secondary disabled:cursor-not-allowed disabled:opacity-50 ${getButtonSize("md")}`}
       >
         <svg
           className={`mr-2 ${getIconSize("md")}`}
@@ -52,7 +52,7 @@ export default function Pagination({
       <button
         onClick={onNextPage}
         disabled={currentPage === totalPages}
-        className={`btn-secondary disabled:btn-disabled ${getButtonSize("md")}`}
+        className={`btn-secondary disabled:cursor-not-allowed disabled:opacity-50 ${getButtonSize("md")}`}
       >
         次へ
         <svg
