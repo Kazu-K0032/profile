@@ -142,7 +142,7 @@ export const PRODUCTION_ITEMS: ProductionItem[] = [
           title: "【紹介スライド】",
           content: ["システムの紹介に使ったスライドです。"],
           embedUrl:
-            "https://docs.google.com/presentation/d/1pilpujEPq0RXoVYxsZQjOBekvK0eKQ-2Fhejxy3toGE/embed",
+            "https://docs.google.com/presentation/d/1nDDDUYaGuYDrqcCUrzWPL2UAwcHHZxZpTy7QmTWN6lw/embed",
         },
       ],
     },
