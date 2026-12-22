@@ -119,7 +119,7 @@ profile/
 │   ├── labels.yml                        # GitHub ラベル定義（sync-labels.yml が同期）
 │   ├── ISSUE_TEMPLATE/                   # Issue フォーム（feature / bug / docs / refactor / release / research / other / retro）
 │   ├── scripts/                          # ワークフローの検査のスクリプト（pr-checks.yml の workflow-check が呼ぶ）
-│   └── workflows/                        # CI（Lint・型検査・ビルド・依存の監査・シークレットスキャン・スペルチェック・ワークフローの検査・ラベル同期・PR のタイトルからのラベル付け）
+│   └── workflows/                        # CI（検査の一覧は docs/strategies/test-strategy.md の「いつ動かすか」）・ラベルの同期・PR のラベル付け
 ├── .vscode/                              # エディタ設定（推奨拡張機能・保存時の整形）
 ├── docs/
 │   ├── README.md                         # 全ドキュメントの案内板
@@ -129,18 +129,8 @@ profile/
 │   ├── lang/                             # README の翻訳（英語版）
 │   └── runbook/                          # 環境構築などの手順
 ├── public/                               # 画像・アイコンなどの静的ファイル
-├── scripts/                              # ワークフローとコマンドの検査スクリプト
-├── src/                                  # アプリ本体（各ディレクトリの役割は .claude/rules/directory.md）
-│   ├── app/                              # App Router のページ・レイアウト・API ルート
-│   ├── components/                       # 機能をまたいで使う共通コンポーネント
-│   ├── constants/                        # 共通の定数
-│   ├── features/                         # 機能ごとのコンポーネント・フック・定数・型・スタイル
-│   ├── hooks/                            # 共通のカスタムフック
-│   ├── lib/                              # 外部 API のクライアント
-│   ├── schemas/                          # zod のスキーマ（外部入力・環境変数の検証）
-│   ├── styles/                           # グローバル CSS と共通のスタイル定義
-│   ├── types/                            # 共通の型
-│   └── utils/                            # 共通のユーティリティ
+├── scripts/                              # ワークフロー・コマンド・AI が読む文書の検査スクリプト
+├── src/                                  # アプリ本体（中のディレクトリの役割と命名は .claude/rules/directory.md）
 ├── .gitattributes                        # シェルスクリプト（*.sh）の改行を LF に固定する
 ├── commitlint.config.mjs                 # Conventional Commits の検証設定（未配線）
 ├── cspell.json                           # スペルチェックの設定と除外語（VS Code の拡張機能と CI が共有）

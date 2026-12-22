@@ -48,7 +48,7 @@ body:
     id: environment
     attributes:
       label: 発生した環境（任意）
-      description: 環境（ローカル / 検証 / 本番）・ブラウザ・OS・版など、分かる範囲で書いてください
+      description: 環境（ローカル / PR のプレビュー / 本番）・ブラウザ・OS・版など、分かる範囲で書いてください
     validations:
       required: false
 

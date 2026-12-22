@@ -26,12 +26,12 @@ pnpm test src/app/api/qiita
 
 テストは、対象の隣の `*.test.ts` に置く。命名は [`.claude/rules/directory.md`](../../.claude/rules/directory.md) に従う。設定は [`vitest.config.ts`](../../vitest.config.ts) にあり、`src/**/*.test.ts` だけを探す。
 
-| 層   | 対象                                                                                | テストのファイル                  |
-| ---- | ----------------------------------------------------------------------------------- | --------------------------------- |
-| 単体 | `src/utils/`（`cn`・`date`・`env`）                                                 | `src/utils/*.utils.test.ts`       |
-| 単体 | `src/schemas/`（`env`・`qiita`）                                                    | `src/schemas/*.schemas.test.ts`   |
-| 単体 | `src/lib/`（`qiita`）。保存領域が使えないときと、取得に失敗したときの動きを確かめる | `src/lib/qiita.test.ts`           |
-| 結合 | `/api/qiita`（`src/app/api/qiita/route.ts`）。成功・502・500 の返し方を確かめる     | `src/app/api/qiita/route.test.ts` |
+| 層   | テストのファイル                                                                  |
+| ---- | --------------------------------------------------------------------------------- |
+| 単体 | `src/utils/*.utils.test.ts`・`src/schemas/*.schemas.test.ts`・`src/lib/*.test.ts` |
+| 結合 | `src/app/api/qiita/route.test.ts`                                                 |
+
+層ごとに何を確かめるかは、[テスト戦略](../strategies/test-strategy.md) の「テストの層」に書く。
 
 ## 書くときの使い方
 
