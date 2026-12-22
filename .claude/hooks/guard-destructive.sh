@@ -75,6 +75,10 @@ end_ps='([[:space:]:;&|()<>]|$)'
 pre='(([^;&|]|>&|&>)*[[:space:]])?'
 # gh のサブコマンドの間に置ける、リポジトリを指定するオプション
 gh_repo='([[:space:]]+(-R|--repo)([[:space:]]+|=)[^[:space:];&|]+)*'
+# xargs と、渡すコマンドの間に置けるオプション。値を別の語で渡すもの（-n 1・-I {} など）は、値の語まで含める。
+# 値を取らないオプションの後ろの語まで含めないのは、xargs -0 echo rm のような、消さないコマンドに当てないため。
+# オプションの文字の並びと procs は、辞書に無い語として出るため、検出から外す。cspell:ignore Ldas procs
+xargs_opts='([[:space:]]+(-[a-zA-Z0-9]*[nIPLdasE]|--(max-args|max-procs|max-lines|max-chars|delimiter|arg-file))[[:space:]]+[^[:space:];&|]+|[[:space:]]+-[^[:space:];&|]+)*'
 
 patterns=(
 # -r・-R・-f（--recursive・--force）のどれかが付いた rm。再帰削除・強制削除はファイル復元ができない
@@ -112,11 +116,14 @@ patterns=(
 'git[[:space:]]+worktree[[:space:]]+remove'"$end"
 'git[[:space:]]+rm'"$end"
 # オプションの無い rm・rmdir・unlink。npm rm などに当てないよう、コマンドの位置にあるものだけを見る。cspell:ignore execdir
-'(^|[;&|()][[:space:]]*|(^|[[:space:]])(-c|-exec|-execdir|then|do|else|sudo|xargs([[:space:]]+-[^[:space:];&|]+)*)[[:space:]]+)([^[:space:];&|]*/)?(rm|rmdir|unlink)'"$end"
+# シェルに渡す -c は、-lc・-ec のようにほかの 1 文字のオプションとまとめて書けるため、c で終わる形も当てる
+'(^|[;&|()][[:space:]]*|(^|[[:space:]])(-[a-zA-Z]*c|-exec|-execdir|then|do|else|sudo|xargs'"$xargs_opts"')[[:space:]]+)([^[:space:];&|]*/)?(rm|rmdir|unlink)'"$end"
 '(^|[^[:alnum:]_-])find[[:space:]]+'"$pre"'-delete'"$end"
 # GitHub 上の削除
 '(^|[^[:alnum:]_-])gh'"$gh_repo"'[[:space:]]+(repo([[:space:]]+(deploy-key|autolink))?|issue|label|cache|run|gist|release|secret|variable|ssh-key|gpg-key|project|codespace)'"$gh_repo"'[[:space:]]+([a-z]+-)?(delete|remove)'
 '(^|[^[:alnum:]_-])gh'"$gh_repo"'[[:space:]]+(issue|pr)'"$gh_repo"'[[:space:]]+(comment|close|merge)[[:space:]]+'"$pre"'(--delete-last|--delete-branch)'
+# -d は --delete-branch の短い形。-dc のように、ほかの 1 文字のオプションとまとめて書く形も当てる
+'(^|[^[:alnum:]_-])gh'"$gh_repo"'[[:space:]]+pr'"$gh_repo"'[[:space:]]+(close|merge)[[:space:]]+'"$pre"'-[a-zA-Z]*d[a-zA-Z]*(=[^[:space:];&|()<>]*)?'"$end"
 '(^|[^[:alnum:]_-])gh[[:space:]]+api[[:space:]]+'"$pre"'(-X|--method)[[:space:]=]*delete'"$end"
 )
 
