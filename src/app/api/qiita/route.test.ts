@@ -105,9 +105,24 @@ describe("GET /api/qiita", () => {
     await GET();
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock).toHaveBeenCalledWith(QIITA_API_URL, {
-      headers: { Authorization: `Bearer ${DUMMY_TOKEN}` },
-    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      QIITA_API_URL,
+      expect.objectContaining({
+        headers: { Authorization: `Bearer ${DUMMY_TOKEN}` },
+      })
+    );
+  });
+
+  // 指定が外れると、アクセスのたびに Qiita を呼び、利用枠を使い切るおそれがある
+  it("Qiita API の応答を、サーバーで 1 時間使い回す指定で呼ぶ", async () => {
+    fetchMock.mockResolvedValue(Response.json(articles));
+
+    await GET();
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      QIITA_API_URL,
+      expect.objectContaining({ next: { revalidate: 3600 } })
+    );
   });
 
   it("Qiita API が失敗したとき（res.ok が偽）は 502 を返す", async () => {
