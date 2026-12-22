@@ -40,7 +40,9 @@ export default function Notes() {
           <div className="flex items-center gap-4">
             <div className={notesStyles.spinner}></div>
             <p className="text-lg font-medium text-gray-800 dark:text-gray-200">
-              Loading{loadingText}
+              Loading
+              {/* 点の数は 0.5 秒ごとに変わる。そのたびに読み上げられないよう、読み上げから隠す */}
+              <span aria-hidden="true">{loadingText}</span>
             </p>
           </div>
         </div>
