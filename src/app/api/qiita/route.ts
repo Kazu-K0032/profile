@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
-import { QIITA_API_URL } from "@/constants/qiita.constants";
+import {
+  QIITA_API_URL,
+  QIITA_REVALIDATE_SECONDS,
+} from "@/constants/qiita.constants";
 import { qiitaApiArticleListSchema } from "@/schemas/qiita.schemas";
 import { validateEnvironment } from "@/utils/env.utils";
 
@@ -12,6 +15,9 @@ export async function GET() {
       headers: {
         Authorization: `Bearer ${env.QIITA_TOKEN}`,
       },
+      // 保存されるのは 200 の応答だけで、Qiita の失敗は残らない。
+      // 保存する形で 2MB を超える応答はキャッシュされず、サーバーのログに警告が出るだけになる
+      next: { revalidate: QIITA_REVALIDATE_SECONDS },
     });
 
     if (!res.ok) {
