@@ -66,6 +66,7 @@ flowchart LR
 | 存在しないパス | Next.js の 404 ページ（静的）                        | 404 ページの表示                                                                |
 
 - ブラウザは、取得した記事を `sessionStorage` に 1 時間キャッシュする。再読み込みのたびに `/api/qiita` を呼ばないため
+- サーバーは、Qiita API の成功した応答を 1 時間キャッシュする。アクセスのたびに Qiita を呼ばないため
 - `svg`・`png`・`ico` の静的ファイルは、`Cache-Control: public, max-age=31536000, immutable`（1 年）で配信する。設定は `next.config.ts`
 
 ## デプロイの経路
