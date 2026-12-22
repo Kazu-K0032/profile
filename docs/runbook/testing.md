@@ -26,17 +26,19 @@ pnpm test src/app/api/qiita
 
 テストは、対象の隣の `*.test.ts` に置く。命名は [`.claude/rules/directory.md`](../../.claude/rules/directory.md) に従う。設定は [`vitest.config.ts`](../../vitest.config.ts) にあり、`src/**/*.test.ts` だけを探す。
 
-| 層   | 対象                                                                            | テストのファイル                  |
-| ---- | ------------------------------------------------------------------------------- | --------------------------------- |
-| 単体 | `src/utils/`（`cn`・`date`・`env`）                                             | `src/utils/*.utils.test.ts`       |
-| 単体 | `src/schemas/`（`env`・`qiita`）                                                | `src/schemas/*.schemas.test.ts`   |
-| 結合 | `/api/qiita`（`src/app/api/qiita/route.ts`）。成功・502・500 の返し方を確かめる | `src/app/api/qiita/route.test.ts` |
+| 層   | 対象                                                                                | テストのファイル                  |
+| ---- | ----------------------------------------------------------------------------------- | --------------------------------- |
+| 単体 | `src/utils/`（`cn`・`date`・`env`）                                                 | `src/utils/*.utils.test.ts`       |
+| 単体 | `src/schemas/`（`env`・`qiita`）                                                    | `src/schemas/*.schemas.test.ts`   |
+| 単体 | `src/lib/`（`qiita`）。保存領域が使えないときと、取得に失敗したときの動きを確かめる | `src/lib/qiita.test.ts`           |
+| 結合 | `/api/qiita`（`src/app/api/qiita/route.ts`）。成功・502・500 の返し方を確かめる     | `src/app/api/qiita/route.test.ts` |
 
 ## 書くときの使い方
 
 テストデータと環境の方針は、[テスト戦略](../strategies/test-strategy.md) の「テストデータと環境」に従う。ここには、このリポジトリでの使い方だけを書く。
 
 - `fetch` は `vi.stubGlobal`、`QIITA_TOKEN` は `vi.stubEnv` で差し替える（例：`src/app/api/qiita/route.test.ts`）
+- `next/cache` の `unstable_cache` は、`vi.mock` で差し替える（例：`src/app/api/qiita/route.test.ts`）。Next.js の実行環境が無いと動かないため
 - `.env.local` は、テストが読まない。値は、テストの中で渡す
 - 環境変数とモックは、テストごとに元へ戻る（`vitest.config.ts` の `unstubEnvs`・`restoreMocks`）。前のテストの設定が次へ残らない
 
@@ -46,7 +48,7 @@ PR の CI では、`.github/workflows/ci.yml` の `unit-test` ジョブが `pnpm
 
 ## `test:workflows` との違い
 
-`pnpm run test:workflows` は、CI のコマンド（Lint・型検査・ビルドなど）を手元でまとめて動かして確かめる道具で、単体・結合のテストではない（`scripts/test-commands.js`）。テストを動かすのは `pnpm test`。
+`pnpm run test:workflows` は、CI のコマンド（Lint・型検査・テスト・ビルドなど）を手元でまとめて動かして確かめる道具（`scripts/test-commands.js`）。1 つでも失敗すると、終了コード 1 を返す。テストだけを動かすときは `pnpm test` を使う。
 
 ## Node の版
 
