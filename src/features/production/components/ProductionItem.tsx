@@ -30,7 +30,7 @@ export default function ProductionItem({
         <div className="relative h-48 md:col-span-5 md:h-auto">
           <Image
             src={item.thumbnailUrl || item.modal?.images?.[0] || ""}
-            alt={item.title}
+            alt=""
             fill
             sizes="(min-width: 768px) 40vw, 100vw"
             className="rounded-l-xl object-cover md:rounded-l-xl md:rounded-r-none"
