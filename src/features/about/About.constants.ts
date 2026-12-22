@@ -9,7 +9,9 @@ import {
 
 export const PROFILE_INFO: ProfileInfo = {
   name: "Kazu",
-  // 静的ファイルは 1 年キャッシュされる（next.config.ts）ので、画像を差し替えるときは別名にする
+  // jpeg は、1 年キャッシュの対象（svg・png・ico。next.config.ts）に入っていない。
+  // 画像は next/image が最適化して配信し、その保存期間に従う。
+  // ただし、同名のまま差し替えると以前の版がブラウザに残るおそれがあるため、差し替えるときは別名にする
   icon: "/profile/icon.jpeg",
   iconAlt: "Kazuのアイコン（白黒のぬいぐるみ）",
   description:
