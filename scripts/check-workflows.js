@@ -17,12 +17,17 @@ import yaml from "js-yaml";
 
 console.log("🔍 GitHub Actions ワークフローチェック開始...\n");
 
-// ワークフローファイルのパス
-const workflowFiles = [
-  ".github/workflows/ci.yml",
-  ".github/workflows/code-quality.yml",
-  ".github/workflows/dependency-review.yml",
-];
+// ワークフローファイルのパス。追加したファイルを見落とさないよう、フォルダの中から集める
+const workflowDir = ".github/workflows";
+const workflowFiles = fs
+  .readdirSync(workflowDir)
+  .filter((name) => /\.ya?ml$/.test(name))
+  .map((name) => `${workflowDir}/${name}`);
+
+if (workflowFiles.length === 0) {
+  console.log(`❌ ワークフローがありません: ${workflowDir}`);
+  process.exit(1);
+}
 
 let hasErrors = false;
 
@@ -87,6 +92,8 @@ if (hasErrors) {
   console.log("❌ エラーが見つかりました。上記の詳細を確認してください。");
   process.exit(1);
 } else {
-  console.log("✅ 全てのワークフローファイルが正常です！");
+  console.log(
+    `✅ ${workflowFiles.length} 件のワークフローファイルが正常です！`
+  );
   console.log("🚀 GitHub Actionsで実行可能な状態です。");
 }
