@@ -17,12 +17,12 @@ export const PRODUCTION_ITEMS: ProductionItem[] = [
     tags: ["Claude Code", "Markdown", "Shell Script", "Python"],
     features: [
       "ADR・Issue の着手から実装まで・コミット・PR 準備などの定型作業のスキル化（aidd）",
-      "ユーザー全体の Claude Code 設定の導入と点検（config）",
+      "ユーザー全体の Claude Code 設定（ステータスライン・通知など）の導入（config）",
       "リポジトリ単位の規約・ドキュメントの骨組みの導入（project）",
       "版を付けたリリースと更新の取得",
     ],
     modal: {
-      images: ["/common/claude-plugins-overview-v2.svg"],
+      images: ["/common/claude-plugins-overview-v3.svg"],
       pages: [
         {
           title: "【プロジェクト概要・開発背景】",
