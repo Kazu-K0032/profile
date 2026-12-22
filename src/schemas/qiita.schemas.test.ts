@@ -4,6 +4,7 @@ import {
   qiitaApiArticleSchema,
   qiitaArticleListSchema,
   qiitaArticleSchema,
+  qiitaErrorResponseSchema,
 } from "@/schemas/qiita.schemas";
 
 // Qiita API の応答を模した、テスト用の固定データ
@@ -140,5 +141,35 @@ describe("qiitaApiArticleSchema", () => {
     expect(
       qiitaApiArticleListSchema.safeParse([apiArticle, validArticle]).success
     ).toBe(false);
+  });
+});
+
+describe("qiitaErrorResponseSchema", () => {
+  it("error が文字列の応答は成功する", () => {
+    const body = { error: "記事の取得に失敗しました" };
+
+    expect(qiitaErrorResponseSchema.safeParse(body)).toEqual({
+      success: true,
+      data: body,
+    });
+  });
+
+  it("error が空なら失敗する（画面に何も書かれていないエラーを出さないため）", () => {
+    expect(qiitaErrorResponseSchema.safeParse({ error: "" }).success).toBe(
+      false
+    );
+  });
+
+  it("error が無い・文字列でない応答は失敗する", () => {
+    for (const body of [
+      {},
+      { message: "Not Found" },
+      { error: null },
+      { error: { code: "timeout" } },
+      "Bad Gateway",
+      null,
+    ]) {
+      expect(qiitaErrorResponseSchema.safeParse(body).success).toBe(false);
+    }
   });
 });
