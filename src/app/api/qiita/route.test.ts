@@ -295,12 +295,20 @@ describe("GET /api/qiita", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("fetch が例外を投げたときも 500 を返す", async () => {
-    fetchMock.mockRejectedValue(new TypeError("fetch failed"));
+  it("Qiita に接続できないときは 502 を返し、元のエラーをログに残す", async () => {
+    const cause = new TypeError("fetch failed");
+    fetchMock.mockRejectedValue(cause);
 
     const res = await GET();
 
-    expect(res.status).toBe(500);
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({
+      error: "Qiita APIの呼び出しに失敗しました",
+    });
+    expect(console.error).toHaveBeenCalledWith(
+      "Qiita API Error:",
+      expect.objectContaining({ cause })
+    );
   });
 
   it("エラーのレスポンスに、トークンや内部の詳細を含めない", async () => {
