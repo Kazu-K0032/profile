@@ -11,16 +11,18 @@ export const PRODUCTION_ITEMS: ProductionItem[] = [
       "Claude Code のスキルやルールを、複数のプロジェクト・複数のPCで使い回すためのプラグインマーケットプレイスです。",
     url: "https://github.com/Kazu-K0032/claude-plugins",
     publishedAt: "2026/08/04",
-    thumbnailUrl: "/common/claude-plugins.png",
+    // 画面（UI）を持たない制作物のため、使い方と収録内容を描いた図を用意した。
+    // 静的ファイルは 1 年キャッシュされる（next.config.ts）ので、差し替えるときは別名にする
+    thumbnailUrl: "/common/claude-plugins-cover-v2.svg",
     tags: ["Claude Code", "Markdown", "Shell Script", "Python"],
     features: [
       "ADR・Issue の着手から実装まで・コミット・PR 準備などの定型作業のスキル化（aidd）",
-      "ユーザー全体の Claude Code 設定の導入と点検（config）",
+      "ユーザー全体の Claude Code 設定（ステータスライン・通知など）の導入（config）",
       "リポジトリ単位の規約・ドキュメントの骨組みの導入（project）",
       "版を付けたリリースと更新の取得",
     ],
     modal: {
-      images: ["/common/claude-plugins.png"],
+      images: ["/common/claude-plugins-overview-v3.svg"],
       pages: [
         {
           title: "【プロジェクト概要・開発背景】",
@@ -69,25 +71,37 @@ export const PRODUCTION_ITEMS: ProductionItem[] = [
     id: "anime-board-to-video",
     title: "掲示板アニメ動画自動生成システム",
     description:
-      "掲示板のコメントから、ゆっくりムービーメーカー（YMM4）で編集済みの「反応集」動画ファイルを自動生成するシステムです。",
+      "アイデアから脚本・動画制作までを、AIが夜のバッチ処理で自動で進める「反応集」動画の制作システムです。人が行うのは4つの作業だけで、1本あたりにかける時間は5分ほどです。",
     url: "",
     publishedAt: "2025/12/14",
-    thumbnailUrl: "/common/anime-board-to-video.png",
-    tags: ["Python", "Claude Desktop", "MCP", "OpenAI API", "Playwright"],
+    // リポジトリが非公開でリンクを渡せないため、処理の流れと効果を描いた図で内容を伝える
+    thumbnailUrl: "/common/anime-board-to-video-cover-v2.svg",
+    tags: [
+      "Python",
+      "Claude Code",
+      "Claude in Chrome",
+      "agent-desktop",
+      "Grok API",
+    ],
     features: [
+      "アイデアから脚本・動画制作までを、夜のバッチ処理でAIが自動で実行",
+      "Grok APIでXからネタを探し、脚本づくりにも活用",
       "掲示板からのコメント・画像の取得と脚本の自動生成",
-      "AIによる句読点・改行の自動挿入",
-      "コメントに関連する画像の自動検索",
+      "Claude Codeによる句読点・改行の自動挿入",
+      "Claude in Chromeによる関連画像の収集（一部は手動で収集）",
       "YMM4 の起動・ボイス生成・字幕や画像の配置の自動化",
+      "人が行うのは、アイデアの採用・一部の画像の収集・動画の確認とAIへの調整の依頼・YouTubeへのアップロードだけ",
+      "自動化ワークフローの実装により、1本あたりにかける時間を約2.5〜3時間から5分ほどに短縮",
     ],
     modal: {
-      images: ["/common/anime-board-to-video.png"],
+      images: ["/common/anime-board-to-video-overview-v2.svg"],
       pages: [
         {
           title: "【プロジェクト概要・開発背景】",
           content: [
             "## 概要",
-            "掲示板サイトに投稿されたコメントと画像から、動画編集ツール「ゆっくりムービーメーカー4（YMM4）」の編集済みファイルを自動で生成するシステムです。動画制作の工程のうち「脚本・編集」をシステムで自動化しました。",
+            "掲示板サイトに投稿されたコメントと画像を元に、アイデアから脚本・動画制作までを一気通貫で自動化したシステムです。夜のバッチ処理でAIが進め、動画編集ツール「ゆっくりムービーメーカー4（YMM4）」の編集済みファイルまで作ります。",
+            "人が行うのは、アイデアの採用・動画で使う一部の画像の収集・動画の確認とAIへの調整の依頼・YouTubeへのアップロードだけです。自動化ワークフローの実装により、1本あたりにかける時間は5分ほどになりました。",
             "※リポジトリは非公開のため、紹介スライドで内容を紹介しています。",
             "## 背景",
             "趣味で、ネット上のコメントを読み上げキャラクターが紹介する「反応集」動画を制作しています。1本作るのに約2.5〜3時間かかり、作業負担が大きく続けにくい状態でした。一方で反応集は構成がテンプレート化されており、プログラムで自動化できると考え開発を始めました。",
@@ -97,34 +111,38 @@ export const PRODUCTION_ITEMS: ProductionItem[] = [
           title: "【使用技術・ツール】",
           content: [
             "### 言語/ツール",
-            "Python, Claude Desktop × FastMCP（MCPサーバーを自作）, YMM4, OpenAI API, SauceNAO API, Playwright, Claude Code",
+            "Python, Claude Code（Skills）, Claude in Chrome, agent-desktop, Grok API, YMM4, Claude Desktop × FastMCP（MCPサーバーを自作・当初の構成）",
             "### 技術選定",
-            "スクレイピングやファイル処理を短いコードで書けるPythonを中心に構成しました。脚本の生成はClaude DesktopからMCP経由で呼び出す形にし、AIがコメントを分析・整形した結果を編集用のファイル群として出力しています。",
+            "スクレイピングやファイル処理を短いコードで書けるPythonを中心に構成しました。当初の脚本の生成は、Claude DesktopからMCP経由で呼び出す形にし、AIがコメントを分析・整形した結果を編集用のファイル群として出力していました。",
+            "その後、Claude CodeのSkills、Claude in Chrome、agent-desktopを使うことでより最適化できると感じました。現在はClaudeを中心にAIで自動化する形に移しています。",
+            "Xからのネタ探しと脚本づくりには、Grok APIを使っています。",
           ],
         },
         {
           title: "【開発プロセス・自分の役割】",
           content: [
             "設計から実装までを一人で担当しました。",
-            "まず自分の動画制作の流れ（アイデア収集・脚本と編集・サムネイル作成・YouTubeへのアップロード）を整理し、最も時間のかかる「脚本・編集」を自動化の対象に決めました。開発の途中からは、制約事項をまとめたプロンプトファイルの作成とGitHub Projectsによるスクラムに近い進め方を取り入れ、Claude Codeを使ったAI駆動開発で進めています。",
+            "まず自分の動画制作の流れ（アイデア収集・脚本と編集・サムネイル作成・YouTubeへのアップロード）を整理し、人が行う部分をアイデアの採用・一部の画像の収集・動画の確認・YouTubeへのアップロードに絞って、アイデアから動画制作までを自動化の対象に決めました。夜のバッチ処理でAIが進め、人は動画を確認して、直したい点をAIに依頼します。開発の途中からは、制約事項をまとめたプロンプトファイルの作成とGitHub Projectsによるスクラムに近い進め方を取り入れ、Claude Codeを使ったAI駆動開発で進めています。",
           ],
         },
         {
           title: "【プロジェクトを通した学び】",
           content: [
             "## 機械的な処理の限界",
-            "掲示板のコメントをそのまま入れると、句読点が無いため字幕が1行に詰まり、コメントだけでは関連画像も選べませんでした。OpenAI APIで文脈に合わせて句読点・改行を入れ、SauceNAO APIで関連画像を探すことで、自然な流れの動画に近づけました。",
-            "## バイブコーディングの限界",
-            "機能が動くかだけを見て作っていた結果、少し期間を空けるとコードの中身が分からなくなり、2回ほど作り直しました。AIに渡す文脈・背景・制約を設計するコンテキストエンジニアリングを徹底したことで、意図通りに動いているかを確かめながら開発できるようになりました。",
+            "掲示板のコメントをそのまま入れると、句読点が無いため字幕が1行に詰まり、コメントだけでは関連画像も選べませんでした。当初は、句読点・改行をOpenAI APIで入れ、関連画像をSauceNAO APIで探していましたが、今は次のように変えています。",
+            "句読点・改行は、Claude Codeの近年のモデルの精度で検証し、問題ないことを確認できました。Claudeに任せるほうが精度が高く、コスト面からもよいため、OpenAI APIの採用をやめて、Claude Codeに任せています。関連画像は、SauceNAO APIを使わず、Claude in Chromeでの収集と、一部の手動での収集を行う方針にしました。",
+            "## バイブコーディングの限界と解決",
+            "機能が動くかだけを見て作っていた結果、少し期間を空けるとコードの中身が分からなくなり、2回ほど作り直しました。",
+            "原因は、AIが決まりどおりに動くための土台（ハーネス）の整備が足りなかったことでした。今年から始めたAIチームとしての活動で得たAI駆動開発の知見と、形にしたマーケットプレイス（claude-plugins）を開発に取り入れ、ドキュメントの整備と、権限・フックの整備でハーネスの精度を上げることで解決しました。",
             "## 結果",
-            "1本あたりの制作時間を約2.5〜3時間から30〜60分に短縮できました。目標の30分未満には届いていないため、動画制作を続けながら改善していきます。",
+            "自動化ワークフローを実装したことで、1本あたりにかける時間を約2.5〜3時間から5分ほどに短縮できました。目標としていた30分未満を達成しています。",
           ],
         },
         {
           title: "【紹介スライド】",
           content: ["システムの紹介に使ったスライドです。"],
           embedUrl:
-            "https://docs.google.com/presentation/d/1pilpujEPq0RXoVYxsZQjOBekvK0eKQ-2Fhejxy3toGE/embed",
+            "https://docs.google.com/presentation/d/1nDDDUYaGuYDrqcCUrzWPL2UAwcHHZxZpTy7QmTWN6lw/embed",
         },
       ],
     },

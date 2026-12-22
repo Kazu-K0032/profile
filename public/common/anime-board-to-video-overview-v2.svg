@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="anime-board-to-video の流れ。人がアイデアを採用し、一部の画像を集めると、夜のバッチ処理で AI が脚本の生成から動画の制作までを自動で行う。人は動画を確認し、直したい点を AI に依頼し、YouTube にアップロードする。1 本あたりにかける時間は約 5 分">
+  <!-- 目的: リポジトリを公開できない制作物の「どこまでが自動で、人は何をするか」を 1 枚で伝える -->
+  <!-- 理由: img として読み込む SVG はサイトのダークモード切り替えに追従しないため、明暗どちらでも読める濃色の背景を図の中に持たせる -->
+  <title>anime-board-to-video の流れ（人がすることと、AI が自動でやること）</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#312e81" />
+      <stop offset="1" stop-color="#4c1d95" />
+    </linearGradient>
+    <style>
+      .sans { font-family: 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', 'Meiryo', sans-serif; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#bg)" />
+
+  <text x="60" y="62" class="sans" font-size="36" font-weight="700" fill="#ffffff">アイデアから動画制作まで、AI が自動で進める</text>
+
+  <!-- 人: アイデアの採用と、一部の画像の収集 -->
+  <rect x="60" y="84" width="1080" height="62" rx="14" fill="#fef3c7" />
+  <rect x="60" y="84" width="10" height="62" rx="5" fill="#f59e0b" />
+  <text x="96" y="125" class="sans" font-size="26" font-weight="700" fill="#78350f">人</text>
+  <text x="156" y="125" class="sans" font-size="26" font-weight="700" fill="#451a03">アイデアを採用し、動画で使う一部の画像を集める</text>
+
+  <!-- 夜のバッチ処理（AI） -->
+  <rect x="60" y="164" width="1080" height="432" rx="18" fill="#2e1065" stroke="#a78bfa" stroke-width="2" />
+  <text x="86" y="204" class="sans" font-size="26" font-weight="700" fill="#ddd6fe">夜のバッチ処理（AI が自動で実行）</text>
+
+  <rect x="86" y="222" width="1028" height="66" rx="12" fill="#1e1b4b" stroke="#6d28d9" stroke-width="2" />
+  <circle cx="126" cy="255" r="18" fill="#7c3aed" />
+  <text x="126" y="262" class="sans" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="162" y="251" class="sans" font-size="23" font-weight="700" fill="#ffffff">掲示板のコメントと画像を取得</text>
+  <text x="162" y="275" class="sans" font-size="16" fill="#c4b5fd">Python のプログラムで取り込む</text>
+  <text x="1096" y="261" class="mono" font-size="18" fill="#a78bfa" text-anchor="end">Python</text>
+
+  <rect x="86" y="294" width="1028" height="66" rx="12" fill="#1e1b4b" stroke="#6d28d9" stroke-width="2" />
+  <circle cx="126" cy="327" r="18" fill="#7c3aed" />
+  <text x="126" y="334" class="sans" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="162" y="323" class="sans" font-size="23" font-weight="700" fill="#ffffff">脚本を生成</text>
+  <text x="162" y="347" class="sans" font-size="16" fill="#c4b5fd">X からのネタ探しと脚本づくりに Grok API を使い、Claude が整形して編集用のファイルを出力する</text>
+  <text x="1096" y="333" class="mono" font-size="18" fill="#a78bfa" text-anchor="end">Grok API + Claude</text>
+
+  <rect x="86" y="366" width="1028" height="66" rx="12" fill="#1e1b4b" stroke="#6d28d9" stroke-width="2" />
+  <circle cx="126" cy="399" r="18" fill="#7c3aed" />
+  <text x="126" y="406" class="sans" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="162" y="395" class="sans" font-size="23" font-weight="700" fill="#ffffff">句読点・改行を挿入</text>
+  <text x="162" y="419" class="sans" font-size="16" fill="#c4b5fd">文脈に合わせて入れ、字幕が 1 行に詰まるのを防ぐ</text>
+  <text x="1096" y="405" class="mono" font-size="18" fill="#a78bfa" text-anchor="end">Claude Code</text>
+
+  <rect x="86" y="438" width="1028" height="66" rx="12" fill="#1e1b4b" stroke="#6d28d9" stroke-width="2" />
+  <circle cx="126" cy="471" r="18" fill="#7c3aed" />
+  <text x="126" y="478" class="sans" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+  <text x="162" y="467" class="sans" font-size="23" font-weight="700" fill="#ffffff">関連する画像を収集</text>
+  <text x="162" y="491" class="sans" font-size="16" fill="#c4b5fd">Claude in Chrome で集める（一部の画像は、人が手作業で集める）</text>
+  <text x="1096" y="477" class="mono" font-size="18" fill="#a78bfa" text-anchor="end">Claude in Chrome</text>
+
+  <rect x="86" y="510" width="1028" height="66" rx="12" fill="#1e1b4b" stroke="#6d28d9" stroke-width="2" />
+  <circle cx="126" cy="543" r="18" fill="#7c3aed" />
+  <text x="126" y="550" class="sans" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+  <text x="162" y="539" class="sans" font-size="23" font-weight="700" fill="#ffffff">YMM4 で動画を制作</text>
+  <text x="162" y="563" class="sans" font-size="16" fill="#c4b5fd">ボイス生成・字幕や画像の配置を自動で行い、タイトル・サムネイル案・タグも作る</text>
+  <text x="1096" y="549" class="mono" font-size="18" fill="#a78bfa" text-anchor="end">ゆっくりムービーメーカー4</text>
+
+  <!-- バッチ処理から人への受け渡しの矢印 -->
+  <path d="M588 602 L612 602 L600 616 Z" fill="#fde68a" />
+
+  <!-- 人: 動画の確認・調整の依頼、アップロード -->
+  <rect x="60" y="626" width="530" height="80" rx="14" fill="#fef3c7" />
+  <rect x="60" y="626" width="10" height="80" rx="5" fill="#f59e0b" />
+  <text x="96" y="661" class="sans" font-size="24" font-weight="700" fill="#78350f">人</text>
+  <text x="150" y="661" class="sans" font-size="24" font-weight="700" fill="#451a03">動画を確認する</text>
+  <text x="96" y="691" class="sans" font-size="19" fill="#78350f">直したい点は、AI に調整を依頼する</text>
+
+  <rect x="610" y="626" width="530" height="80" rx="14" fill="#fef3c7" />
+  <rect x="610" y="626" width="10" height="80" rx="5" fill="#f59e0b" />
+  <text x="646" y="661" class="sans" font-size="24" font-weight="700" fill="#78350f">人</text>
+  <text x="700" y="661" class="sans" font-size="24" font-weight="700" fill="#451a03">YouTube にアップロードする</text>
+
+  <!-- 結論 -->
+  <rect x="60" y="722" width="1080" height="56" rx="14" fill="#059669" />
+  <text x="600" y="757" class="sans" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">人が行うのは 4 つだけ。1 本あたりにかける時間は約 5 分（約 2.5〜3 時間から短縮）</text>
+</svg>

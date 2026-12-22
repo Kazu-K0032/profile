@@ -10,7 +10,7 @@ export const aboutStyles = {
     "dark:border-teal-600 dark:from-teal-900/30 dark:to-emerald-800/30 dark:text-slate-100"
   ),
   profileIcon:
-    "flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-teal-500 to-emerald-600 text-2xl font-bold text-white",
+    "relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-teal-300 dark:border-teal-600",
 
   // スキルカード
   skillsCard: cn(
