@@ -32,10 +32,10 @@ pnpm install
 
 `.claude/hooks/` のフックは `bash` と `jq` で動く。どちらかが無いと、フックは次のようになる。
 
-- `jq` が無いとき：破壊的コマンドのガードは、当たったコマンドを承認に回す。編集後の Lint・整形は動かない
+- `jq` が無いとき：破壊的コマンドのガードは、当たったコマンドを承認に回す。編集後の Lint・整形・文字数の検査は動かない
 - `bash` が無いとき：フックが起動できない。Windows では Git for Windows（Git Bash）を入れる
 
-編集後の Lint・整形は、`pnpm install` で入る `lefthook`（`node_modules/.bin/lefthook`）を使う。定義は [`lefthook.yml`](../../lefthook.yml) の `claude-edit`。
+編集後の Lint・整形・文字数の検査は、`pnpm install` で入る `lefthook`（`node_modules/.bin/lefthook`）を使う。定義は [`lefthook.yml`](../../lefthook.yml) の `claude-edit`。
 
 ## 環境変数の設定
 

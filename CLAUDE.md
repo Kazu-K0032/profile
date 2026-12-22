@@ -91,20 +91,21 @@
 
 情報の唯一の所在を以下に定める。本表に該当する情報は、他ファイルに再掲せず相対パスでリンクで参照する。
 
-| 情報                                    | 唯一の情報源                                            |
-| --------------------------------------- | ------------------------------------------------------- |
-| ドキュメント全体の案内                  | `docs/README.md`                                        |
-| ディレクトリ構造                        | `CLAUDE.md`                                             |
-| `src/` の役割と命名                     | `.claude/rules/directory.md`                            |
-| 環境構築                                | `docs/runbook/environment-setup.md`                     |
-| 環境変数の一覧                          | `env.example`（検証は `src/schemas/env.schemas.ts`）    |
-| コマンド一覧                            | `package.json` の `scripts`                             |
-| アーキテクチャ概要                      | `docs/architecture/architecture.md`                     |
-| AI 駆動開発の戦略（AI・機械・人の分担） | `docs/strategies/ai-driven-development.md`              |
-| 開発の流れ                              | `docs/strategies/development.md`                        |
-| テスト戦略                              | `docs/strategies/test-strategy.md`                      |
-| 判断の記録                              | `docs/adr/README.md`                                    |
-| コミットルール                          | aidd プラグインの `/aidd:commit` が参照する commit-rule |
+| 情報                                    | 唯一の情報源                                               |
+| --------------------------------------- | ---------------------------------------------------------- |
+| ドキュメント全体の案内                  | `docs/README.md`                                           |
+| ディレクトリ構造                        | `CLAUDE.md`                                                |
+| `src/` の役割と命名                     | `.claude/rules/directory.md`                               |
+| 環境構築                                | `docs/runbook/environment-setup.md`                        |
+| 環境変数の一覧                          | `env.example`（検証は `src/schemas/env.schemas.ts`）       |
+| コマンド一覧                            | `package.json` の `scripts`                                |
+| アーキテクチャ概要                      | `docs/architecture/architecture.md`                        |
+| AI 駆動開発の戦略（AI・機械・人の分担） | `docs/strategies/ai-driven-development.md`                 |
+| 開発の流れ                              | `docs/strategies/development.md`                           |
+| テスト戦略                              | `docs/strategies/test-strategy.md`                         |
+| CI の検査の一覧                         | `docs/strategies/test-strategy.md`（「いつ動かすか」の表） |
+| 判断の記録                              | `docs/adr/README.md`                                       |
+| コミットルール                          | aidd プラグインの `/aidd:commit` が参照する commit-rule    |
 
 ### ディレクトリ
 
