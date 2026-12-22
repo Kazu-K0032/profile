@@ -23,7 +23,6 @@ export default function QualificationsCard() {
               width={24}
               height={24}
               unoptimized
-              className="dark:invert"
             />
             <span className="text-sm text-gray-700 dark:text-gray-300">
               {qualification.name}

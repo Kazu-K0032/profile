@@ -37,6 +37,8 @@ export const ACTIVITIES: Activity[] = [
     icon: "/icon/icon_github.svg",
     alt: "GitHub",
     url: "https://github.com/Kazu-K0032",
+    // ロゴが黒一色のため、ダークモードでは反転して見えるようにする
+    iconClassName: "dark:invert",
   },
   {
     name: "Qiita",

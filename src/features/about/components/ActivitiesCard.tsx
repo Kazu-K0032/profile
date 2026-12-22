@@ -29,6 +29,7 @@ export default function ActivitiesCard() {
                 width={24}
                 height={24}
                 unoptimized
+                className={activity.iconClassName}
               />
               <span className="text-sm text-gray-700 dark:text-gray-300">
                 {activity.name}
