@@ -40,14 +40,14 @@ export const NAVIGATION_TABS: NavigationTab[] = [
   {
     key: "Notes",
     title: "Notes",
-    subtitle: "記事一覧",
+    subtitle: "技術記事一覧",
     description: "技術記事やブログ記事",
     href: "/?tab=Notes",
   },
 ];
 
 /**
- * ローカルストレージ
+ * セッションストレージ
  */
 // 目的: 公開済みの記事だけを返す修正（Issue#84）より前に保存した控えを、使わないようにする
 // 理由: 控えは 1 時間残り、修正前の控えには限定共有など公開済みでない記事が入っている

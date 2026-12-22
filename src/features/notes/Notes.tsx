@@ -7,6 +7,8 @@ import { useNotes } from "./useNotes";
 
 export default function Notes() {
   const {
+    mainTitle,
+    subTitle,
     articles,
     isLoading,
     loadingText,
@@ -25,9 +27,9 @@ export default function Notes() {
     <div className="mx-auto max-w-6xl">
       {/* ヘッダーセクション */}
       <div className="mb-12 text-center">
-        <h2 className="heading-2 mb-4">Notes</h2>
+        <h2 className="heading-2 mb-4">{mainTitle}</h2>
         <p className="text-xl font-medium text-gray-700 dark:text-gray-200">
-          技術記事一覧
+          {subTitle}
         </p>
       </div>
 

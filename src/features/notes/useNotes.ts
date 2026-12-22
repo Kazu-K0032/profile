@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
+import { NAVIGATION_TABS } from "@/constants/globals.constants";
 import {
   fetchQiitaArticles,
   getCachedArticles,
@@ -128,7 +129,13 @@ export const useNotes = () => {
     setCurrentPage((prev) => Math.min(prev + 1, totalPages));
   };
 
+  const notesTab = NAVIGATION_TABS.find((tab) => tab.key === "Notes");
+  const mainTitle = notesTab?.title || "Notes";
+  const subTitle = notesTab?.subtitle || "技術記事一覧";
+
   return {
+    mainTitle,
+    subTitle,
     articles,
     isLoading,
     loadingText,
