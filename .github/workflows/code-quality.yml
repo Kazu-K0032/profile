@@ -47,10 +47,7 @@ jobs:
           pnpm run lint --format=json --output-file=eslint-report.json || true
           pnpm run lint --max-warnings=0
 
-      - name: Advanced Prettier Analysis
-        run: |
-          pnpm exec prettier --check --write "**/*.{js,jsx,ts,tsx,json,md}" || true
-
+      # Prettier の整形の確認は ci.yml で行うため、ここには置かない
       - name: Strict TypeScript Analysis
         run: |
           pnpm run type-check --strict --noEmit
@@ -71,7 +68,8 @@ jobs:
             find .next/static/chunks -name "*.js" -exec ls -lh {} \; | sort -k5 -hr | head -10
             echo ""
             echo "CSS bundles:"
-            find .next/static/css -name "*.css" -exec ls -lh {} \; 2>/dev/null | sort -k5 -hr | head -5
+            # Turbopack は CSS も chunks の下に出すため、static 全体から探す
+            find .next/static -name "*.css" -exec ls -lh {} \; | sort -k5 -hr | head -5
             echo ""
             echo "Total bundle size:"
             du -sh .next/static/

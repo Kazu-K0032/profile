@@ -28,8 +28,9 @@ jobs:
         run: |
           # 2026.06.03時点の最新バージョンを指定 Ref: https://github.com/gitleaks/gitleaks/releases
           GITLEAKS_VERSION="8.30.1"
-          # -s: 進捗非表示 / -S: エラーは表示 / -L: 転送指示が来たら転送先へ行き直す / -o: 保存先ファイル指定
-          curl -sSL \
+          # -f: HTTP のエラーは失敗にする / -s: 進捗非表示 / -S: エラーは表示 / -L: 転送指示が来たら転送先へ行き直す
+          # --retry: 一時的なエラーはやり直す / -o: 保存先ファイル指定
+          curl -fsSL --retry 3 \
             "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
             -o /tmp/gitleaks.tar.gz
           # -x: 展開 / -z: gzip 形式 / -f: 対象ファイル指定 / -C: 展開先ディレクトリ指定 / gitleaks: 展開するファイルを限定
@@ -48,9 +49,10 @@ jobs:
           if [ -f .gitleaks.toml ]; then
             config_arg="--config .gitleaks.toml"
           fi
+          # --diff-merges=first-parent: 指定しないと git log はマージのコミットの差分を出さず、競合の解消で書いた内容を見逃す
           # shellcheck disable=SC2086
           gitleaks git . \
-            --log-opts="origin/${BASE_REF}..HEAD" \
+            --log-opts="--diff-merges=first-parent origin/${BASE_REF}..HEAD" \
             --redact \
             --verbose \
             $config_arg

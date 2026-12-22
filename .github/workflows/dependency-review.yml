@@ -38,25 +38,17 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Dependency Review
+        id: dependency-review
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: moderate
-          comment-summary-in-pr: always
+        # リポジトリの設定の Dependency graph が無効だと、毎回 Forbidden で失敗するため、先へ進めて下の段で検査する。
+        # 有効にしたら、この行と下の段を外し、この段が見つけた脆弱性でジョブを失敗させる
         continue-on-error: true
 
-      - name: Advanced Security Analysis
-        if: failure()
+      # continue-on-error の段が失敗しても failure() は真にならないため、outcome（その段の実際の結果）で見る
+      - name: 依存の脆弱性を代わりに検査
+        if: ${{ steps.dependency-review.outcome == 'failure' }}
         run: |
-          echo "⚠️  GitHub Dependency Review is not available."
-          echo "💡 To enable dependency review:"
-          echo "   1. Go to repository Settings > Security & analysis"
-          echo "   2. Enable 'Dependency graph'"
-          echo "   3. For private repos, enable 'GitHub Advanced Security'"
-          echo ""
-          echo "🔍 Running comprehensive security analysis..."
-          echo "📋 Dependency vulnerability scan:"
-          pnpm audit --audit-level=moderate --json > audit-report.json || true
-          echo "📋 License compliance check:"
-          pnpm dlx license-checker --json > license-report.json || true
-          echo "📋 Outdated dependencies:"
-          pnpm outdated --format json > outdated-report.json || true
+          echo "Dependency Review が失敗した。使えないとき（Dependency graph が無効）と、脆弱性を見つけたときがある。上の段のログで確かめる"
+          pnpm run audit:ci
