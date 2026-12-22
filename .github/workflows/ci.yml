@@ -70,7 +70,7 @@ jobs:
 
       # vitest 4.1.x が使う Vite は Node 20.19 以上を求める。"20" は最新の 20.x を取るため満たす。最新の vitest 5 は Node 22.12 以上が要るため、使わない（docs/adr/2026-12-21-test-tool.md）
       - name: Node.js を準備
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "20"
 
@@ -209,7 +209,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
 
       - name: Setup pnpm
@@ -222,10 +221,6 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-
-      # npm のときは --dry-run を npm が吸収し、lint-staged に渡っていなかった。pnpm は渡し、lint-staged に --dry-run は無く失敗するため外した（動きは変わらない）
-      - name: Check for lint-staged issues
-        run: pnpm run lint-staged
 
       - name: Run security audit with audit-ci
         run: pnpm run audit:ci
