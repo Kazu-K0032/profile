@@ -2,6 +2,7 @@ import { STORAGE_KEY } from "@/constants/globals.constants";
 import { QIITA_CLIENT_TIMEOUT_MS } from "@/constants/qiita.constants";
 import {
   qiitaArticleListSchema,
+  qiitaErrorResponseSchema,
   type QiitaArticle,
 } from "@/schemas/qiita.schemas";
 
@@ -10,12 +11,12 @@ const FETCH_FAILED_MESSAGE = "記事の取得に失敗しました";
 
 /**
  * Qiita APIから記事を取得する
- * @returns {Promise<QiitaArticle[]>} 投稿順でソートされたQiita記事の配列
+ * @returns {Promise<QiitaArticle[]>} 投稿日の古い順に並べたQiita記事の配列。画面の並び順は、表示の前に useNotes が並べ直す
  * @throws {Error} API呼び出しに失敗した場合
  */
 export const fetchQiitaArticles = async () => {
   let res: Response;
-  let data;
+  let data: unknown;
   try {
     res = await fetch(QIITA_ENDPOINT, {
       signal: AbortSignal.timeout(QIITA_CLIENT_TIMEOUT_MS),
@@ -27,7 +28,11 @@ export const fetchQiitaArticles = async () => {
   }
 
   if (!res.ok) {
-    throw new Error(data?.error || FETCH_FAILED_MESSAGE);
+    // 途中の中継サーバーなどが、別の形のエラーを返すこともある。文言が無ければ、既定の文言を出す
+    const errorResponse = qiitaErrorResponseSchema.safeParse(data);
+    throw new Error(
+      errorResponse.success ? errorResponse.data.error : FETCH_FAILED_MESSAGE
+    );
   }
 
   // 内部APIだが中間者改竄や不整合への防御として外部入力扱いでZod検証する
@@ -36,13 +41,11 @@ export const fetchQiitaArticles = async () => {
     throw new Error("データの形式が不正です");
   }
 
-  // 検証対象外のsiteフィールドを保持するため元データをソート対象にする
-  const sortedData = (data as QiitaArticle[]).sort(
+  // 元の data ではなく検証の結果を使う。スキーマに無い項目は、検証を通っていないため
+  return validation.data.sort(
     (a, b) =>
       new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
   );
-
-  return sortedData;
 };
 
 /**
@@ -69,8 +72,7 @@ export const getCachedArticles = (): QiitaArticle[] | null => {
     const validation = qiitaArticleListSchema.safeParse(parsed.articles);
     if (!validation.success) return null;
 
-    // siteフィールド等の検証対象外プロパティを保持するため、検証成功時は元データを返す
-    return parsed.articles as QiitaArticle[];
+    return validation.data;
   } catch {
     return null;
   }

@@ -81,4 +81,43 @@ describe("fetchQiitaArticles の失敗", () => {
       "Qiita APIの呼び出しに失敗しました"
     );
   });
+
+  it.each([
+    { name: "文字列でない", body: { error: { code: "timeout" } } },
+    { name: "空の", body: { error: "" } },
+    { name: "項目ごと無い", body: null },
+  ])("エラーの文言が$nameときは、既定の文言にする", async ({ body }) => {
+    vi.stubGlobal("fetch", async () => Response.json(body, { status: 502 }));
+
+    await expect(fetchQiitaArticles()).rejects.toThrow(
+      /^記事の取得に失敗しました$/
+    );
+  });
+});
+
+describe("検証を通った値だけを返す", () => {
+  const article = {
+    id: "abc123",
+    created_at: "2025-01-01T00:00:00+09:00",
+    url: "https://qiita.com/example/items/abc123",
+    title: "テスト用の記事",
+    likes_count: 3,
+  };
+  // スキーマに無い項目。検証を通っていないため、画面へ渡さない
+  const received = { ...article, unknownField: "x" };
+
+  it("取得した記事から、スキーマに無い項目を除く", async () => {
+    vi.stubGlobal("fetch", async () => Response.json([received]));
+
+    expect(await fetchQiitaArticles()).toEqual([article]);
+  });
+
+  it("保存した記事から、スキーマに無い項目を除く", () => {
+    vi.stubGlobal("sessionStorage", {
+      getItem: () =>
+        JSON.stringify({ articles: [received], timestamp: Date.now() }),
+    });
+
+    expect(getCachedArticles()).toEqual([article]);
+  });
 });
