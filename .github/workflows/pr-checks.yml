@@ -79,6 +79,26 @@ jobs:
         # cspell は版を固定する。固定しないと npx が毎回最新版を取りに行き、新しい版の要件（Node の版など）や検出の変化で CI が急に落ちるため
         run: npx --yes cspell@9.8.0 --no-progress "**"
 
+  ai-docs-check:
+    name: AI が読む文書の検査
+    if: ${{ github.event.pull_request.draft == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: 規約と SKILL.md の文字数を検査
+        # 依存パッケージを使わないスクリプトのため、インストールせずに動かす
+        run: node scripts/check-ai-docs.js
+
   workflow-check:
     name: ワークフローの検査
     if: ${{ github.event.pull_request.draft == false }}
