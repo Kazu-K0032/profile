@@ -19,8 +19,12 @@ const INVALID_RESPONSE_MESSAGE = "Qiita APIからの応答が不正です";
 class QiitaUpstreamError extends Error {
   readonly responseMessage: string;
 
-  constructor(message: string, responseMessage: string) {
-    super(message);
+  constructor(
+    message: string,
+    responseMessage: string,
+    options?: ErrorOptions
+  ) {
+    super(message, options);
     this.name = "QiitaUpstreamError";
     this.responseMessage = responseMessage;
   }
@@ -58,12 +62,20 @@ const fetchArticlePage = async (
     );
   }
 
-  const raw: unknown = await res.json().catch(() => {
+  let raw: unknown;
+  try {
+    raw = await res.json();
+  } catch (error: unknown) {
+    // 本文の受信中にも、時間切れや切断が起きる。形式の誤りと分けないと、原因を取り違えるため
+    const isInvalidJson = error instanceof SyntaxError;
     throw new QiitaUpstreamError(
-      "Qiita API returned a non-JSON body",
-      INVALID_RESPONSE_MESSAGE
+      isInvalidJson
+        ? "Qiita API returned a non-JSON body"
+        : "Qiita API body could not be received",
+      isInvalidJson ? INVALID_RESPONSE_MESSAGE : REQUEST_FAILED_MESSAGE,
+      { cause: error }
     );
-  });
+  }
   const parsed = qiitaApiArticleListSchema.safeParse(raw);
 
   if (!parsed.success) {

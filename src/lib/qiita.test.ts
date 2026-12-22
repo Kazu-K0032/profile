@@ -33,6 +33,22 @@ describe("保存領域が使えないブラウザ", () => {
   });
 });
 
+describe("fetchQiitaArticles の打ち切り", () => {
+  // サーバーの打ち切り（10 秒）より長くしないと、サーバーが返すエラーの内容を受け取れない
+  it("/api/qiita を、15 秒で打ち切る指定で呼ぶ", async () => {
+    const timeoutSpy = vi.spyOn(AbortSignal, "timeout");
+    const fetchMock = vi.fn(async () => Response.json([]));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await fetchQiitaArticles();
+
+    expect(timeoutSpy).toHaveBeenCalledExactlyOnceWith(15_000);
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith("/api/qiita", {
+      signal: timeoutSpy.mock.results[0].value,
+    });
+  });
+});
+
 describe("fetchQiitaArticles の失敗", () => {
   it("通信の失敗は、日本語の文言にする", async () => {
     vi.stubGlobal("fetch", () => Promise.reject(new TypeError("fetch failed")));

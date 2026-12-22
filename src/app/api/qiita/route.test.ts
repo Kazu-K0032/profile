@@ -42,6 +42,14 @@ const privateArticle = {
   private: true,
 };
 
+/**
+ * 複数ページにまたがる記事を作る
+ * @param {number} count - 作る件数
+ * @returns id だけが違う記事の配列
+ */
+const createArticles = (count: number) =>
+  Array.from({ length: count }, (_, i) => ({ ...articles[0], id: `id${i}` }));
+
 // 1 ページ目を呼ぶ URL
 const FIRST_PAGE_URL = `${QIITA_API_URL}?page=1&per_page=100`;
 
@@ -145,21 +153,55 @@ describe("GET /api/qiita", () => {
     );
   });
 
-  it("1 ページの上限を超える記事は、次のページも取得して全て返す", async () => {
-    const manyArticles = Array.from({ length: 101 }, (_, i) => ({
-      ...articles[0],
-      id: `id${i}`,
-    }));
-    // 応答の本文は 1 回しか読めないため、呼ばれるたびに作る
-    fetchMock.mockImplementation(async (url: string) => {
-      const page = Number(new URL(url).searchParams.get("page"));
-      return Response.json(manyArticles.slice((page - 1) * 100, page * 100));
-    });
+  it.each([
+    { count: 101, pages: 2 },
+    { count: 201, pages: 3 },
+  ])(
+    "1 ページの上限を超える記事（$count 件）は、$pages ページ目まで取得して全て返す",
+    async ({ count, pages }) => {
+      const manyArticles = createArticles(count);
+      // 応答の本文は 1 回しか読めないため、呼ばれるたびに作る
+      fetchMock.mockImplementation(async (url: string) => {
+        const page = Number(new URL(url).searchParams.get("page"));
+        return Response.json(manyArticles.slice((page - 1) * 100, page * 100));
+      });
+
+      const res = await GET();
+      const body = await res.json();
+
+      expect(body.map((article: { id: string }) => article.id)).toEqual(
+        manyArticles.map((article) => article.id)
+      );
+      expect(fetchMock).toHaveBeenCalledTimes(pages);
+    }
+  );
+
+  // 取れたページだけを返すと、記事の欠けた一覧が 1 時間使い回される
+  it("2 ページ目の取得に失敗したときは、1 ページ目だけを返さず 502 を返す", async () => {
+    fetchMock
+      .mockResolvedValueOnce(Response.json(createArticles(100)))
+      .mockResolvedValueOnce(Response.json({}, { status: 500 }));
 
     const res = await GET();
 
-    expect(await res.json()).toHaveLength(101);
     expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({
+      error: "Qiita APIの呼び出しに失敗しました",
+    });
+  });
+
+  // 指定が外れると、Qiita が応答しないときに待ち続ける
+  it("Qiita API を、10 秒で打ち切る指定で呼ぶ", async () => {
+    const timeoutSpy = vi.spyOn(AbortSignal, "timeout");
+    fetchMock.mockResolvedValue(Response.json(articles));
+
+    await GET();
+
+    expect(timeoutSpy).toHaveBeenCalledExactlyOnceWith(10_000);
+    expect(fetchMock.mock.calls[0][1].signal).toBe(
+      timeoutSpy.mock.results[0].value
+    );
   });
 
   it("Qiita の応答が時間内に返らないときは 502 を返す", async () => {
@@ -169,6 +211,31 @@ describe("GET /api/qiita", () => {
 
     expect(res.status).toBe(502);
   });
+
+  it.each([
+    { name: "時間切れ", cause: new DOMException("timeout", "TimeoutError") },
+    { name: "切断", cause: new TypeError("terminated") },
+  ])(
+    "本文の受信中の$nameは、応答の不正ではなく取得の失敗として 502 を返す",
+    async ({ cause }) => {
+      const brokenBody = new ReadableStream({
+        start: (controller) => controller.error(cause),
+      });
+      fetchMock.mockResolvedValue(new Response(brokenBody));
+
+      const res = await GET();
+
+      expect(res.status).toBe(502);
+      expect(await res.json()).toEqual({
+        error: "Qiita APIの呼び出しに失敗しました",
+      });
+      // 原因を調べられるよう、元のエラーもログに残す
+      expect(console.error).toHaveBeenCalledWith(
+        "Qiita API Error:",
+        expect.objectContaining({ cause })
+      );
+    }
+  );
 
   it("応答が JSON でないときは 502 を返す", async () => {
     fetchMock.mockResolvedValue(new Response("<html></html>"));
