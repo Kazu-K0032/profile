@@ -14,7 +14,6 @@ export interface ProfileInfo {
 export interface Qualification {
   name: string;
   icon: string;
-  alt: string;
 }
 
 /**
@@ -23,7 +22,6 @@ export interface Qualification {
 export interface Activity {
   name: string;
   icon: string;
-  alt: string;
   url: string;
   iconClassName?: string;
 }
@@ -34,7 +32,8 @@ export interface Activity {
 export interface Hobby {
   name: string;
   icon: string;
-  alt: string;
+  /** ダークモードだけ別の画像にするときのパス。無ければ icon を使う */
+  darkIcon?: string;
 }
 
 /**
@@ -43,7 +42,6 @@ export interface Hobby {
 export interface Skill {
   name: string;
   icon: string;
-  alt: string;
   category: "professional" | "product" | "hobby";
 }
 

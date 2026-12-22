@@ -42,4 +42,14 @@ export const qiitaApiArticleListSchema = z
   .array(qiitaApiArticleSchema)
   .describe("Qiita API が返す記事の配列");
 
+/**
+ * /api/qiita が失敗したときの応答のスキーマ
+ * error は画面にそのまま出すため、文字列であることを確かめる
+ */
+export const qiitaErrorResponseSchema = z
+  .object({
+    error: z.string().min(1).describe("画面に出すエラーの文言"),
+  })
+  .describe("/api/qiita のエラーの応答");
+
 export type QiitaArticle = z.infer<typeof qiitaArticleSchema>;

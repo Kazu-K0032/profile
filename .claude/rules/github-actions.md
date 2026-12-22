@@ -10,7 +10,7 @@ paths:
 
 ## ワークフローを書く場合
 
-- ワークフローの内容を、リポジトリの CI/CD ドキュメント（`docs/architecture/ci-cd.md` 等）と整合させる
+- 検査を足す・外すときは、検査の一覧（`docs/strategies/test-strategy.md` の「いつ動かすか」）も合わせる。検査のほかの動き（ラベル付け・配信など）は、`docs/architecture/architecture.md` に合わせる。文書と実際の動きがずれると、確かめたつもりの漏れに気づけないため
 - テスト・ビルド・デプロイはジョブを分ける。権限とシークレットのスコープを最小化するため
 - 【必須】の 3 つ（`permissions: {}`・SHA の固定・`timeout-minutes`）は、`pr-checks.yml` の「ワークフローの検査」（`workflow-check`）が、PR ごとに確かめる。SHA の固定は zizmor が、残りの 2 つは `.github/scripts/check-workflows.sh` が見る。新しく書くワークフローも、3 つを満たす
 

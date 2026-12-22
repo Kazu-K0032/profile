@@ -68,9 +68,10 @@ workflowFiles.forEach((filePath) => {
       hasErrors = true;
     }
 
-    // pnpmコマンドの確認
-    const contentStr = content.toLowerCase();
-    if (contentStr.includes("npm ") && !contentStr.includes("pnpm")) {
+    // pnpmコマンドの確認。
+    // pnpm と npm が混ざったファイルでも npm を見つけるため、語として探す。コメントの中の npm は、説明のため数えない
+    const contentWithoutComments = content.replace(/(^|\s)#.*$/gm, "");
+    if (/(^|[^\w-])npm\s/m.test(contentWithoutComments)) {
       console.log(`⚠️  npmコマンドが残っています: ${filePath}`);
     }
 

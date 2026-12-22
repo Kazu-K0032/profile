@@ -23,12 +23,9 @@ const config = {
     // 日本語は 1 文字の情報量が多いため、デフォルト連動の header-max-length(100) と揃えて 100 文字を上限にする。
     // Ref: https://commitlint.js.org/reference/rules.html#subject-max-length
     "subject-max-length": [2, "always", 100],
-    // scope に日本語・大文字を許すため、ケースチェックを無効化する。
-    // Ref: https://commitlint.js.org/reference/rules.html#scope-case
-    "scope-case": [0],
-    // scope は任意（付けても付けなくてもよい）。空でもエラーにしない。
+    // コミット規約（commit-rule）は scope（fix(app): のかっこの部分）を使わないため、付いていたらエラーにする。
     // Ref: https://commitlint.js.org/reference/rules.html#scope-empty
-    "scope-empty": [0],
+    "scope-empty": [2, "always"],
   },
 };
 

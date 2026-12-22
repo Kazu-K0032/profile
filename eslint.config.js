@@ -70,6 +70,20 @@ const eslintConfig = defineConfig([
       quotes: ["error", "double", { avoidEscape: true }],
       // セミコロンの強制
       semi: ["error", "always"],
+      // == は、型の違う値を変換してから比べ、意図しない一致が起きるため、=== だけを使う
+      eqeqeq: ["error", "always"],
+    },
+  },
+  {
+    // react のルールは eslint-config-next が一部の拡張子にだけ読み込むため、JSX を書くファイルに絞る
+    files: ["**/*.{jsx,tsx}"],
+    // 検査の対象は既定では <a> だけのため、Next.js のリンクの部品（Link）も足す
+    settings: {
+      linkComponents: [{ name: "Link", linkAttribute: "href" }],
+    },
+    rules: {
+      // 新しいタブで開くリンクに rel="noopener noreferrer" が無いと、古いブラウザでは、開いた先のページが元のタブを操作できるため。cspell:ignore noopener noreferrer
+      "react/jsx-no-target-blank": "error",
     },
   },
   // lint 対象から除外するパス（ビルド成果物・自動生成ファイル）

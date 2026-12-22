@@ -46,7 +46,7 @@ export default function Production() {
                 selectedItem.thumbnailUrl ||
                 ""
               }
-              alt={selectedItem.title}
+              alt=""
               width={1200}
               height={800}
               sizes="(min-width: 768px) 50vw, 100vw"

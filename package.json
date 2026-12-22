@@ -16,6 +16,7 @@
     "audit:ci": "npx audit-ci --config audit-ci.json",
     "audit:fix": "pnpm audit --audit-level=moderate",
     "check:workflows": "node scripts/check-workflows.js",
+    "check:ai-docs": "node scripts/check-ai-docs.js",
     "test": "vitest run",
     "test:workflows": "node scripts/test-commands.js",
     "release": "standard-version"

@@ -1,7 +1,7 @@
 # Dependabot（依存パッケージの更新を自動で提案する GitHub の仕組み）の設定。
 # ここは「定期更新（version updates）」の設定のみ。脆弱性を検知する Dependabot alerts と
 # その自動修正（security updates）はリポジトリ設定側で有効化する
-# 対象を github-actions に絞った理由は、各プロジェクトの CI/CD ドキュメントに記載する。
+# 対象を github-actions に絞った理由は、下の updates に書く。
 # Ref: https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
 
 version: 2

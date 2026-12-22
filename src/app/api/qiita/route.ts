@@ -36,24 +36,34 @@ class QiitaUpstreamError extends Error {
  * @param {string} token - 認証トークン
  * @param {AbortSignal} signal - 全ページの取得にかける時間の上限
  * @returns 検証を通った記事の配列
- * @throws {QiitaUpstreamError} Qiita が失敗を返したか、応答が不正な場合
+ * @throws {QiitaUpstreamError} Qiita に接続できないか、Qiita が失敗を返したか、応答が不正な場合
  */
 const fetchArticlePage = async (
   page: number,
   token: string,
   signal: AbortSignal
 ) => {
-  const res = await fetch(
-    `${QIITA_API_URL}?page=${page}&per_page=${QIITA_PER_PAGE}`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      // 検証する前の応答は保存しない。検証を通った一覧だけを、下の unstable_cache で使い回す
-      cache: "no-store",
-      signal,
-    }
-  );
+  let res: Response;
+  try {
+    res = await fetch(
+      `${QIITA_API_URL}?page=${page}&per_page=${QIITA_PER_PAGE}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        // 検証する前の応答は保存しない。検証を通った一覧だけを、下の unstable_cache で使い回す
+        cache: "no-store",
+        signal,
+      }
+    );
+  } catch (error: unknown) {
+    // 接続の失敗と時間切れ。このサイトの不具合（500）ではなく、Qiita から取得できなかったものとして扱うため
+    throw new QiitaUpstreamError(
+      "Qiita API could not be reached",
+      REQUEST_FAILED_MESSAGE,
+      { cause: error }
+    );
+  }
 
   if (!res.ok) {
     throw new QiitaUpstreamError(
@@ -91,7 +101,7 @@ const fetchArticlePage = async (
 /**
  * 全ての記事を取得し、公開済みの記事だけを返す
  * @returns 公開済みの記事の配列
- * @throws {QiitaUpstreamError} Qiita が失敗を返したか、応答が不正な場合
+ * @throws {QiitaUpstreamError} Qiita に接続できないか、Qiita が失敗を返したか、応答が不正な場合
  */
 const fetchPublishedArticles = async () => {
   // 環境変数の検証と取得
@@ -138,12 +148,9 @@ export async function GET() {
       );
     }
 
-    // 時間切れは Qiita 側の失敗として扱う
-    const isTimeout =
-      error instanceof DOMException && error.name === "TimeoutError";
     return NextResponse.json(
       { error: REQUEST_FAILED_MESSAGE },
-      { status: isTimeout ? 502 : 500 }
+      { status: 500 }
     );
   }
 }

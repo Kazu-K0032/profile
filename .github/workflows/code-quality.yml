@@ -55,9 +55,14 @@ jobs:
       # prettier は、コードから読み込まず CLI（コマンド）で呼ぶだけで、depcheck が使用を拾えない。未使用の依存として出ないよう除外する。
       # eslint・lefthook・lint-staged は、package.json の設定とスクリプトから検出されるため、除外しない（#75 で確かめた）。
       # husky から lefthook へ移したため、除外も入れ替えた（#74）
+      # 次も、使っているのに depcheck が拾えないため除外する。
+      #   - tailwindcss・@tailwindcss/postcss・prettier-plugin-tailwindcss: CSS の @import と、postcss.config.mjs・.prettierrc の設定から使う
+      #   - @types/react-dom: 型の検査（tsc）が自動で読む
+      # @typescript-eslint/*・postcss は、直接は読み込んでいない。依存から外すかは人が決めるため、ここでは除外だけする。
+      # 版を固定する。固定しないと、新しい版の検出の変化で CI が急に落ちるため
       - name: Check for unused dependencies
         run: |
-          pnpm dlx depcheck --json --ignores="prettier" || true
+          pnpm dlx depcheck@1.4.7 --ignores="prettier,tailwindcss,@tailwindcss/postcss,prettier-plugin-tailwindcss,@types/react-dom,@typescript-eslint/*,postcss"
 
       - name: Advanced Bundle Analysis
         run: |

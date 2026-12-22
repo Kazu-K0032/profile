@@ -19,7 +19,7 @@ export default function QualificationsCard() {
           <li key={index} className="flex items-center gap-3">
             <Image
               src={qualification.icon}
-              alt={qualification.alt}
+              alt=""
               width={24}
               height={24}
               unoptimized

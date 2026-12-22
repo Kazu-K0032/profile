@@ -91,20 +91,21 @@
 
 情報の唯一の所在を以下に定める。本表に該当する情報は、他ファイルに再掲せず相対パスでリンクで参照する。
 
-| 情報                                    | 唯一の情報源                                            |
-| --------------------------------------- | ------------------------------------------------------- |
-| ドキュメント全体の案内                  | `docs/README.md`                                        |
-| ディレクトリ構造                        | `CLAUDE.md`                                             |
-| `src/` の役割と命名                     | `.claude/rules/directory.md`                            |
-| 環境構築                                | `docs/runbook/environment-setup.md`                     |
-| 環境変数の一覧                          | `env.example`（検証は `src/schemas/env.schemas.ts`）    |
-| コマンド一覧                            | `package.json` の `scripts`                             |
-| アーキテクチャ概要                      | `docs/architecture/architecture.md`                     |
-| AI 駆動開発の戦略（AI・機械・人の分担） | `docs/strategies/ai-driven-development.md`              |
-| 開発の流れ                              | `docs/strategies/development.md`                        |
-| テスト戦略                              | `docs/strategies/test-strategy.md`                      |
-| 判断の記録                              | `docs/adr/README.md`                                    |
-| コミットルール                          | aidd プラグインの `/aidd:commit` が参照する commit-rule |
+| 情報                                    | 唯一の情報源                                               |
+| --------------------------------------- | ---------------------------------------------------------- |
+| ドキュメント全体の案内                  | `docs/README.md`                                           |
+| ディレクトリ構造                        | `CLAUDE.md`                                                |
+| `src/` の役割と命名                     | `.claude/rules/directory.md`                               |
+| 環境構築                                | `docs/runbook/environment-setup.md`                        |
+| 環境変数の一覧                          | `env.example`（検証は `src/schemas/env.schemas.ts`）       |
+| コマンド一覧                            | `package.json` の `scripts`                                |
+| アーキテクチャ概要                      | `docs/architecture/architecture.md`                        |
+| AI 駆動開発の戦略（AI・機械・人の分担） | `docs/strategies/ai-driven-development.md`                 |
+| 開発の流れ                              | `docs/strategies/development.md`                           |
+| テスト戦略                              | `docs/strategies/test-strategy.md`                         |
+| CI の検査の一覧                         | `docs/strategies/test-strategy.md`（「いつ動かすか」の表） |
+| 判断の記録                              | `docs/adr/README.md`                                       |
+| コミットルール                          | aidd プラグインの `/aidd:commit` が参照する commit-rule    |
 
 ### ディレクトリ
 
@@ -119,7 +120,7 @@ profile/
 │   ├── labels.yml                        # GitHub ラベル定義（sync-labels.yml が同期）
 │   ├── ISSUE_TEMPLATE/                   # Issue フォーム（feature / bug / docs / refactor / release / research / other / retro）
 │   ├── scripts/                          # ワークフローの検査のスクリプト（pr-checks.yml の workflow-check が呼ぶ）
-│   └── workflows/                        # CI（Lint・型検査・ビルド・依存の監査・シークレットスキャン・スペルチェック・ワークフローの検査・ラベル同期・PR のタイトルからのラベル付け）
+│   └── workflows/                        # CI（検査の一覧は docs/strategies/test-strategy.md の「いつ動かすか」）・ラベルの同期・PR のラベル付け
 ├── .vscode/                              # エディタ設定（推奨拡張機能・保存時の整形）
 ├── docs/
 │   ├── README.md                         # 全ドキュメントの案内板
@@ -129,18 +130,8 @@ profile/
 │   ├── lang/                             # README の翻訳（英語版）
 │   └── runbook/                          # 環境構築などの手順
 ├── public/                               # 画像・アイコンなどの静的ファイル
-├── scripts/                              # ワークフローとコマンドの検査スクリプト
-├── src/                                  # アプリ本体（各ディレクトリの役割は .claude/rules/directory.md）
-│   ├── app/                              # App Router のページ・レイアウト・API ルート
-│   ├── components/                       # 機能をまたいで使う共通コンポーネント
-│   ├── constants/                        # 共通の定数
-│   ├── features/                         # 機能ごとのコンポーネント・フック・定数・型・スタイル
-│   ├── hooks/                            # 共通のカスタムフック
-│   ├── lib/                              # 外部 API のクライアント
-│   ├── schemas/                          # zod のスキーマ（外部入力・環境変数の検証）
-│   ├── styles/                           # グローバル CSS と共通のスタイル定義
-│   ├── types/                            # 共通の型
-│   └── utils/                            # 共通のユーティリティ
+├── scripts/                              # ワークフロー・コマンド・AI が読む文書の検査スクリプト
+├── src/                                  # アプリ本体（中のディレクトリの役割と命名は .claude/rules/directory.md）
 ├── .gitattributes                        # シェルスクリプト（*.sh）の改行を LF に固定する
 ├── commitlint.config.mjs                 # Conventional Commits の検証設定（未配線）
 ├── cspell.json                           # スペルチェックの設定と除外語（VS Code の拡張機能と CI が共有）

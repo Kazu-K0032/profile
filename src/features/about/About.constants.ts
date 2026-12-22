@@ -22,12 +22,10 @@ export const QUALIFICATIONS: Qualification[] = [
   {
     name: "PHP8 技術者認定初級試験",
     icon: "/skills/php.svg",
-    alt: "skill_php",
   },
   {
     name: "Python3 エンジニア認定基礎試験",
     icon: "/skills/python.svg",
-    alt: "skill_python",
   },
 ];
 
@@ -35,7 +33,6 @@ export const ACTIVITIES: Activity[] = [
   {
     name: "GitHub",
     icon: "/icon/icon_github.svg",
-    alt: "GitHub",
     url: "https://github.com/Kazu-K0032",
     // ロゴが黒一色のため、ダークモードでは反転して見えるようにする
     iconClassName: "dark:invert",
@@ -43,7 +40,6 @@ export const ACTIVITIES: Activity[] = [
   {
     name: "Qiita",
     icon: "/icon/icon_qiita.svg",
-    alt: "Qiita",
     url: "https://qiita.com/Kazu-K0032",
   },
 ];
@@ -52,32 +48,29 @@ export const HOBBIES: Hobby[] = [
   {
     name: "プログラミング",
     icon: "/icon/icon_studying.svg",
-    alt: "studying",
   },
   {
     name: "歌うこと",
     icon: "/icon/icon_microphone.svg",
-    alt: "microphone",
   },
   {
     name: "音楽鑑賞",
     icon: "/icon/icon_listening.svg",
-    alt: "listening",
   },
   {
     name: "アニメ鑑賞",
     icon: "/icon/icon_watching.svg",
-    alt: "watching",
   },
   {
     name: "映画鑑賞",
     icon: "/icon/icon_movie.svg",
-    alt: "movie",
   },
   {
     name: "友人と遊ぶ",
     icon: "/icon/icon_friend.svg",
-    alt: "play",
+    // 通常の絵は白と濃い色を重ねていて、ダークモードの反転で白い部分が黒くなる。
+    // ほかのアイコンと同じ白い線に見えるよう、黒一色の絵に替えてから反転する
+    darkIcon: "/icon/icon_friend-dark.svg",
   },
 ];
 
@@ -86,157 +79,132 @@ export const SKILLS: Skill[] = [
   {
     name: "HTML/CSS(SCSS)",
     icon: "/skills/html.svg",
-    alt: "HTML/CSS(SCSS)",
     category: "professional",
   },
   {
     name: "JavaScript(jQuery)",
     icon: "/skills/javascript.svg",
-    alt: "JavaScript(jQuery)",
     category: "professional",
   },
   {
     name: "TypeScript",
     icon: "/skills/typescript.svg",
-    alt: "TypeScript",
     category: "professional",
   },
   {
     name: "Next.js",
     icon: "/skills/nextjs.svg",
-    alt: "Next.js",
     category: "professional",
   },
   {
     name: "Tailwind CSS",
     icon: "/skills/tailwind.svg",
-    alt: "Tailwind CSS",
     category: "professional",
   },
   // 実務経験あり - バックエンド
   {
     name: "PHP(WordPress)",
     icon: "/skills/wordpress.svg",
-    alt: "PHP(WordPress)",
     category: "professional",
   },
   {
     name: "Google Apps Script",
     icon: "/skills/javascript.svg",
-    alt: "Google Apps Script",
     category: "professional",
   },
   {
     name: "Prisma",
     icon: "/skills/prisma.svg",
-    alt: "Prisma",
     category: "professional",
   },
   // 実務経験あり - データベース
   {
     name: "MySQL",
     icon: "/skills/mysql.svg",
-    alt: "MySQL",
     category: "professional",
   },
   {
     name: "PostgreSQL",
     icon: "/skills/postgresql.svg",
-    alt: "PostgreSQL",
     category: "professional",
   },
   // 実務経験あり - インフラ・クラウド
   {
     name: "AWS",
     icon: "/skills/aws.svg",
-    alt: "AWS",
     category: "professional",
   },
   {
     name: "Google Cloud Platform",
     icon: "/skills/gcp.svg",
-    alt: "Google Cloud Platform",
     category: "professional",
   },
   {
     name: "Firebase",
     icon: "/skills/firebase.svg",
-    alt: "Firebase",
     category: "professional",
   },
   {
     name: "Docker",
     icon: "/skills/docker.svg",
-    alt: "Docker",
     category: "professional",
   },
   {
     name: "Terraform",
     icon: "/skills/terraform.svg",
-    alt: "Terraform",
     category: "professional",
   },
   {
     name: "Linux",
     icon: "/skills/linux.svg",
-    alt: "Linux",
     category: "professional",
   },
   // 実務経験あり - 開発ツール
   {
     name: "Git/GitHub",
     icon: "/skills/git.svg",
-    alt: "Git/GitHub",
     category: "professional",
   },
   {
     name: "Figma",
     icon: "/skills/figma.svg",
-    alt: "Figma",
     category: "professional",
   },
   {
     name: "Claude Code",
     icon: "/skills/claude.svg",
-    alt: "Claude Code",
     category: "professional",
   },
   // プロダクト制作経験あり
   {
     name: "JavaScript(TypeScript, Vue.js, React, Next.js)",
     icon: "/skills/javascript.svg",
-    alt: "JavaScript(TypeScript, Vue.js, React, Next.js)",
     category: "product",
   },
   {
     name: "Python",
     icon: "/skills/python.svg",
-    alt: "Python",
     category: "product",
   },
   {
     name: "Google Apps Script",
     icon: "/skills/javascript.svg",
-    alt: "Google Apps Script",
     category: "product",
   },
   {
     name: "Go",
     icon: "/skills/go.svg",
-    alt: "Go",
     category: "product",
   },
   // 趣味
   {
     name: "Python(Django)",
     icon: "/skills/python.svg",
-    alt: "Python(Django)",
     category: "hobby",
   },
   {
     name: "VBA",
     icon: "/skills/vba.svg",
-    alt: "VBA",
     category: "hobby",
   },
 ];

@@ -36,7 +36,7 @@ Issue・PR・コメント・ブランチの作成は許可している。意図�
 | GitHub のそのほか | 読み取り                                             | リリース、ワークフローの実行（コメント・ラベルで起動するものを含む）、リポジトリの作成・設定変更・削除、secrets・variables・鍵・ログインの変更 |
 | 外部ツール        | 読み取り                                             | リモートへの反映・取り込み（`clasp push` など）、ログイン                                                                                      |
 | データベース      | 手元の開発用の DB の読み書き                         | 共有・本番の DB への書き込み                                                                                                                   |
-| MCP のツール      | 読み取り                                             | 秘密の読み出し（ブラウザの保存領域・ログイン状態を保存したファイルなど）                                                                       |
+| MCP のツール      | 読み取りと、上の行で許可している操作                 | 上の行で禁止している操作、秘密の読み出し（ブラウザの保存領域・ログイン状態を保存したファイルなど）                                             |
 
 - `git remote` は、読み取りも止めている。変更のサブコマンドを並べると、抜けが出やすいため。リモートの URL は `gh repo view` で確かめる
 - `gh release`・`gh ssh-key`・`gh gpg-key` も、同じ理由で読み取り（`view`・`list`）まで止めている。別名（`gh release new`）や、オプションを前に置く形（`gh release -R <リポジトリ> create`）で抜けが出やすいため。読み取りは `gh api` で行う（例：`gh api repos/{owner}/{repo}/releases/latest`・`gh api user/keys`）
@@ -53,8 +53,12 @@ Issue・PR・コメント・ブランチの作成は許可している。意図�
 - Terraform の秘匿ファイル（変数の値・state など）の deny は、`/project:terraform` が足す。clasp の認証情報の deny は、`/project:gas` が足す。AWS の認証情報の deny は、`/project:aws` が足す
 - deny は、ルールの形に当たるコマンドしか止められない（例：`bash -c 'rm …'` は止まらない）。deny で止まらない操作も、この線引きに従う
 - `Bash(...)` の規則は、PowerShell のツールには効かない。そのため、`git`・`gh` の deny は `PowerShell(...)` の形でも同じ数だけ置く。削除のコマンドは別名（`rm`・`del`・`rmdir`・`rd`・`ri`・`erase`・`Remove-Item`）も置く。足す・外すときは、`Bash(...)` と `PowerShell(...)` の組でそろえる
+- `gh api` は、読み取りにも使うため、パスだけでは deny に足せない。書き込みにしか使わない形（`*/dispatches*` など）は deny に足し、読み取りと同じパスの書き込み（リリース・secrets・設定の変更など）は `guard-destructive.sh` で承認に回す
+- `gh api` の REST の読み取りに値（`-f`・`-F`）を付けるときは、`-X GET` を値より前に書く。付けないと `gh` が書き込み（POST）として送り、後ろに書くと、リリースなどのパスではガードが承認に回すため
+- ガードは、GraphQL の書き込みを、コマンドに書かれた操作の名前で見つける。ファイルから渡すクエリ（`--input q.json` など）の中身は見ないため、その操作もこの線引きに従う
 - `Bash(...)` の規則は、`Monitor`（コマンドを裏で動かし続けるツール）にも効く。`Monitor` のための deny は足さなくてよい
 - コメントやラベルで動くワークフロー（`/deploy` などの起動語）があれば、起動語を含む `gh pr comment`・`gh issue comment`・`gh api` を deny に足す。ワークフローの実行と同じく、間違えると深刻なため
+- MCP のツールで、線引きで禁止する操作（マージ・承認・push・リポジトリの作成など）ができるなら、そのツール名を deny に足す。`Bash` の deny もガードのフックも、MCP のツールには効かないため。GitHub は、サーバーの名前が `github` のときのツール名で足してある。別の名前でつなぐときは、その名前でも足す
 - MCP のツールで秘密を読めるなら、そのツール名（`mcp__<サーバー>__<ツール>`）を deny に足す。`Read` の deny は MCP のツールには効かないため
 - 共有・本番の DB に繋ぐなら、接続の既定を読み取り専用にする（例：PostgreSQL は `env` の `PGOPTIONS` に `-c default_transaction_read_only=on`）。deny はコマンドの形しか見ず、SQL の中身では止められないため
 

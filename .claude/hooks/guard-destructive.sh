@@ -65,6 +65,17 @@ if [[ $unquoted =~ [Gg][Ii][Tt][[:space:]]+- ]]; then
   done
 fi
 
+# -X GET を付けた gh api は、値（-f・-F など）を付けても読み取りになる（値は URL の ? の後ろに付く）。
+# 値があるだけで書き込みと判定しないよう、gh api-get に書き換える。後ろに -X POST などもあれば、書き込みとして当たる。
+# 値より後ろにある -X GET は、値の中の文字（-f body="-X GET"）と見分けられないため、書き換えずに承認へ回す
+get_opts='([[:space:]]+(-i|--(include|paginate|slurp|silent|verbose)|(-H|-q|-t|-p|--(header|jq|template|preview|hostname|cache))([[:space:]]+|=)[^[:space:];&|]+|[^-[:space:];&|][^[:space:];&|]*))*'
+normalized=$(printf '%s' "$normalized" | sed -E 's/(^|[^[:alnum:]_-])[Gg][Hh][[:space:]]+[Aa][Pp][Ii]('"$get_opts"'[[:space:]]+(-X|--method)[[:space:]=]*[Gg][Ee][Tt]([[:space:];&|()<>]|$))/\1gh api-get\2/g')
+# GraphQL のクエリは複数の行に分けて書くことが多く、操作の名前が gh api と別の行になる。行を ; でつないだ形も照合する。
+# 空白でつながないのは、別の行のオプションを、同じコマンドのものと取り違えないため
+if [[ $unquoted =~ [Gg][Rr][Aa][Pp][Hh][Qq][Ll] ]]; then
+  normalized+=$'\n'${unquoted//$'\n'/;}
+fi
+
 # オプションは語として当てる。語の途中で当てると、ブランチ名（issues/12-fix-typo）にも当たるため。
 # 語の終わりは、空白・行末のほか ; & | ( ) < > でも区切る。rm -rf;echo や (git push --force) を見逃さないため。
 # PowerShell は -Recurse:$true のように : で値を付けられるため、: も語の終わりにする
@@ -79,6 +90,39 @@ gh_repo='([[:space:]]+(-R|--repo)([[:space:]]+|=)[^[:space:];&|]+)*'
 # 値を取らないオプションの後ろの語まで含めないのは、xargs -0 echo rm のような、消さないコマンドに当てないため。
 # オプションの文字の並びと procs は、辞書に無い語として出るため、検出から外す。cspell:ignore Ldas procs
 xargs_opts='([[:space:]]+(-[a-zA-Z0-9]*[nIPLdasE]|--(max-args|max-procs|max-lines|max-chars|delimiter|arg-file))[[:space:]]+[^[:space:];&|]+|[[:space:]]+-[^[:space:];&|]+)*'
+
+# コマンドの手前に置いて、後ろの語をコマンドとして動かす語（eval・env・sudo・timeout など）。包んだ形は deny に当たらないため、ここで見る。
+# 値を別の語で渡すオプション（sudo -u root など）は、値の語まで含める。command は -p だけを含める。command -v rm は、場所を調べるだけのため。
+# シェルに渡す -c は、-lc・-ec のようにほかの 1 文字のオプションとまとめて書けるため、c で終わる形も当てる。
+# PowerShell の -Command は -com のように略せ、cmd は /c で渡すため、その形も含める。cspell:ignore chdir nohup doas ionice setsid stdbuf ncioe
+word='[^[:space:];&|]+'
+assign='[a-zA-Z_][a-zA-Z0-9_]*=[^[:space:];&|]*'
+env_opts='([[:space:]]+((-u|-C|--unset|--chdir)[[:space:]]+'"$word"'|-'"$word"'|'"$assign"'))*'
+sudo_opts='([[:space:]]+((-[a-zA-Z]*[ugpCDrtTUR]|--(user|group|prompt|chdir|chroot|host|role|type|other-user))[[:space:]]+'"$word"'|-'"$word"'|'"$assign"'))*'
+timeout_opts='([[:space:]]+((-k|-s)[[:space:]]+'"$word"'|-'"$word"'))*[[:space:]]+[0-9][^[:space:];&|]*'
+exec_opts='([[:space:]]+(-a[[:space:]]+'"$word"'|-'"$word"'))*'
+nice_opts='([[:space:]]+(-[ncioe][[:space:]]+'"$word"'|-'"$word"'))*'
+runner='(-[a-zA-Z]*c|-co(m(m(a(nd?)?)?)?)?|/c|-exec|-execdir|then|do|else|if|while|until|!|\{|eval|nohup|command([[:space:]]+(-p|--))*|exec'"$exec_opts"'|env'"$env_opts"'|(sudo|doas)'"$sudo_opts"'|(time|nice|ionice|setsid|stdbuf)'"$nice_opts"'|timeout'"$timeout_opts"'|'"$assign"'|xargs'"$xargs_opts"')'
+# コマンドの始まり。; や && の後ろは、空白が無くても次のコマンドになる。/usr/bin/env のように、場所を付けた形も含める
+start='(^|[[:space:];&|()])([^[:space:];&|()]*/)?'
+# gh api の部品。gh api は、値（-f・-F・--input など）を付けるか、-X で POST などを指定すると書き込みになる。
+# api_send は、上で gh api-get に書き換えた読み取りを含まない。値だけで書き込みと判定するパターンに使う
+# 読み取りは許可しているため、書き込みの指定と、線引きで禁止する操作のパスがそろったときだけ当てる。順番はどちらが先でもよい
+api='(^|[^[:alnum:]_-])gh[[:space:]]+api(-get)?[[:space:]]+'
+api_send='(^|[^[:alnum:]_-])gh[[:space:]]+api[[:space:]]+'
+api_method='(-X|--method)[[:space:]=]*(post|put|patch)'
+api_value='(-f|--field|--raw-field|--input)'
+api_patch='(-X|--method)[[:space:]=]*patch'
+api_root='(https?://[^/[:space:]]+)?/?'
+api_repo='repos/[^/[:space:];&|]+/[^/[:space:];&|]+'
+# レビュー（承認）・リリース・ワークフローの実行・設定・secrets・variables・鍵・リポジトリの作成
+api_admin="$api_root"'('"$api_repo"'/(pulls/[^/[:space:]]+/reviews|releases|dispatches|actions/workflows/[^/[:space:]]+/dispatches|actions/(runs|jobs)/[^/[:space:]]+/(rerun|rerun-failed-jobs|approve|pending_deployments)|actions/(secrets|variables|permissions)|dependabot/secrets|environments|hooks|keys|rulesets|collaborators|pages|branches/[^[:space:]]+/protection|forks|transfer|generate)|user/(repos|keys|gpg_keys|ssh_signing_keys)|orgs/[^/[:space:]]+/(repos|hooks|rulesets|actions/(secrets|variables|permissions)))([/?][^[:space:];&|]*)?'
+# リポジトリの設定の変更と、ブランチの指す先の書き換え（push と同じ結果になる）
+api_target="$api_root$api_repo"'(/git/refs/[^[:space:];&|]*)?/?'
+
+# GraphQL の操作の名前。レビューのスレッドへの返信（addPullRequestReviewThreadReply など）は許可しているため、名前の終わりまで見る。
+# 削除と、リポジトリ・組織の設定は種類が多く、並べると漏れるため、先頭の語で当てる
+graphql_ops='[^[:alnum:]_](delete[a-z0-9]+|(add|submit|dismiss)PullRequestReview|(merge|enqueue)PullRequest|enablePullRequest(Auto|Agent)Merge|updatePullRequestBranch|mergeBranch|createCommitOnBranch|updateRefs?|(approve|reject)Deployments|(create|update)(Repository|BranchProtectionRule|Environment)[a-z]*|(set|promote)Repository[a-z]*|(un)?archiveRepository|cloneTemplateRepository|removeOutsideCollaborator|update(Organization|Enterprise|Team)[a-z]*)[[:space:]]*\('
 
 patterns=(
 # -r・-R・-f（--recursive・--force）のどれかが付いた rm。再帰削除・強制削除はファイル復元ができない
@@ -115,16 +159,30 @@ patterns=(
 'git[[:space:]]+stash[[:space:]]+(drop|clear)'"$end"
 'git[[:space:]]+worktree[[:space:]]+remove'"$end"
 'git[[:space:]]+rm'"$end"
-# オプションの無い rm・rmdir・unlink。npm rm などに当てないよう、コマンドの位置にあるものだけを見る。cspell:ignore execdir
-# シェルに渡す -c は、-lc・-ec のようにほかの 1 文字のオプションとまとめて書けるため、c で終わる形も当てる
-'(^|[;&|()][[:space:]]*|(^|[[:space:]])(-[a-zA-Z]*c|-exec|-execdir|then|do|else|sudo|xargs'"$xargs_opts"')[[:space:]]+)([^[:space:];&|]*/)?(rm|rmdir|unlink)'"$end"
+# オプションの無い rm・rmdir・unlink と、PowerShell の Remove-Item・その別名。npm rm などに当てないよう、コマンドの位置にあるものだけを見る。cspell:ignore execdir
+'(^|[;&|()][[:space:]]*)([^[:space:];&|]*/)?(rm|rmdir|unlink|remove-item|ri|del|erase|rd)'"$end"
+"$start$runner"'[[:space:]]+([^[:space:];&|]*/)?(rm|rmdir|unlink|remove-item|ri|del|erase|rd)'"$end"
+# 字下げした行の削除。del などの別名は、ほかの言語の文（Python の del など）に当たるため含めない
+'^[[:space:]]+([^[:space:];&|]*/)?(rm|rmdir|unlink)'"$end"
 '(^|[^[:alnum:]_-])find[[:space:]]+'"$pre"'-delete'"$end"
 # GitHub 上の削除
 '(^|[^[:alnum:]_-])gh'"$gh_repo"'[[:space:]]+(repo([[:space:]]+(deploy-key|autolink))?|issue|label|cache|run|gist|release|secret|variable|ssh-key|gpg-key|project|codespace)'"$gh_repo"'[[:space:]]+([a-z]+-)?(delete|remove)'
 '(^|[^[:alnum:]_-])gh'"$gh_repo"'[[:space:]]+(issue|pr)'"$gh_repo"'[[:space:]]+(comment|close|merge)[[:space:]]+'"$pre"'(--delete-last|--delete-branch)'
 # -d は --delete-branch の短い形。-dc のように、ほかの 1 文字のオプションとまとめて書く形も当てる
 '(^|[^[:alnum:]_-])gh'"$gh_repo"'[[:space:]]+pr'"$gh_repo"'[[:space:]]+(close|merge)[[:space:]]+'"$pre"'-[a-zA-Z]*d[a-zA-Z]*(=[^[:space:];&|()<>]*)?'"$end"
-'(^|[^[:alnum:]_-])gh[[:space:]]+api[[:space:]]+'"$pre"'(-X|--method)[[:space:]=]*delete'"$end"
+"$api$pre"'(-X|--method)[[:space:]=]*delete'"$end"
+# ここから下は、線引きで禁止する GitHub の操作を、gh api で行う形。gh pr review・gh release などの deny は、gh api には当たらないため
+"$api$pre$api_admin[[:space:]]$pre$api_method"
+"$api$pre$api_method[[:space:]]+$pre$api_admin$end"
+"$api_send$pre$api_admin[[:space:]]$pre$api_value"
+"$api_send$pre$api_value$pre$api_admin$end"
+"$api$pre$api_target[[:space:]]$pre$api_patch$end"
+"$api$pre$api_patch[[:space:]]+$pre$api_target$end"
+# PUT は、ファイルのコミット・secrets・ブランチの保護・共同編集者の変更に使う。読み取りには使わないため、パスを問わず当てる
+"$api$pre"'(-X|--method)[[:space:]=]*put'"$end"
+# GraphQL での削除・承認・マージ・コミット・設定の変更。graphql を使うコマンドの中だけを見る。クエリは変数に入れて手前に書けるため、どちらの順でも当てる
+"graphql.*$graphql_ops"
+"$graphql_ops.*graphql"
 )
 
 for p in "${patterns[@]}"; do

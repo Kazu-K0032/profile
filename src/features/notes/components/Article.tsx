@@ -33,7 +33,7 @@ export default function Article({
           <div className={notesStyles.qiitaIconBg}>
             <Image
               src={QIITA_ICON_PATH}
-              alt="Qiita"
+              alt=""
               width={24}
               height={24}
               className={getIconSize("xl")}
