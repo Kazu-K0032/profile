@@ -37,14 +37,24 @@ else
   if [ -z "$command" ]; then
     command=$input
   fi
-  command=$(printf '%s' "$command" | sed 's/\\[nrt]/ /g')
+  # 行末の \ と改行は、JSON の中では \\\n になる。空白に戻すだけだと語の途中で分けた形を検出できないため、つないだ形も並べて当てる
+  command=$(printf '%s\n%s' "$command" "$(printf '%s' "$command" | sed 's/\\\\\\n//g')" | sed 's/\\[nrt]/ /g')
 fi
 
+# 行末の \（PowerShell は `）で分けたコマンドは、つないだ形も照合する。分けたままの形も残すのは、
+# \\ で終わる行までつなぐと、次の行の rm などが前の語と 1 語になり、検出できなくなるため
+joined=${command//$'\r'/}
+joined=${joined//\\$'\n'/}
+joined=${joined//\`$'\n'/ }
 # 照合には、引用符・バッククォート・\ を取り除いた文字列を使う。rm "-rf"・"rm" -rf・r\m のように、シェルが同じ語にする形も検出するため
-normalized=$(printf '%s' "$command" | tr -d "\"'\`\\\\")
+unquoted=$(printf '%s\n%s' "$command" "$joined" | tr -d "\"'\`\\\\")
 # git とサブコマンドの間に置けるオプション（-C <場所>・-c <設定>・--git-dir=<場所>・--no-pager など）を除く。
 # git -C . restore のように挟むと、git restore の形のパターンに当たらず、確認なしで通るため
-normalized=$(printf '%s' "$normalized" | sed -E 's/(^|[^[:alnum:]_-])[Gg][Ii][Tt](([[:space:]]+(-C|-c|--git-dir|--work-tree|--namespace|--config-env)([[:space:]]+|=)[^[:space:];&|]+)|([[:space:]]+(-p|-P|--paginate|--no-pager|--bare|--no-replace-objects|--no-optional-locks|--literal-pathspecs|--glob-pathspecs|--noglob-pathspecs|--icase-pathspecs)))+([[:space:]]|$)/\1git\8/g')
+stripped=$(printf '%s' "$unquoted" | sed -E 's/(^|[^[:alnum:]_-])[Gg][Ii][Tt](([[:space:]]+(-C|-c|--git-dir|--work-tree|--namespace|--config-env)([[:space:]]+|=)[^[:space:];&|]+)|([[:space:]]+(-p|-P|--paginate|--no-pager|--bare|--no-replace-objects|--no-optional-locks|--literal-pathspecs|--glob-pathspecs|--noglob-pathspecs|--icase-pathspecs)))+([[:space:]]|$)/\1git\8/g')
+# -C "My Project" のように値に空白がある形や、上の一覧に無いオプションは、オプションの終わりが分からない。
+# そのため、git にオプションが付く形は、同じコマンドの中のサブコマンドの手前までをまとめて除いた形も照合する
+loose=$(printf '%s' "$unquoted" | sed -E 's/(^|[^[:alnum:]_-])[Gg][Ii][Tt][[:space:]]+-[^;&|]*[[:space:]](reset|checkout|switch|restore|config|clean|push)([[:space:];&|()<>]|$)/\1git \2\3/g')
+normalized=$stripped$'\n'$loose
 
 # オプションは語として当てる。語の途中で当てると、ブランチ名（issues/12-fix-typo）にも当たるため。
 # 語の終わりは、空白・行末のほか ; & | ( ) < > でも区切る。rm -rf;echo や (git push --force) を見逃さないため。
@@ -63,7 +73,7 @@ patterns=(
 # 略した形の recu・forc は辞書に無い語のため、PR のスペルチェック（cspell）が誤字として出す。検出から外す。cspell:ignore recu forc
 '(^|[^[:alnum:]_-])(remove-item|ri|del|erase|rd|rmdir)[[:space:]]+'"$pre"'-(r|re|rec|recu|recur|recurs|recurse|fo|for|forc|force)'"$end_ps"
 # ステージング・ワーキングツリーをコミットに強制リセットする。未コミット変更が消える
-'git[[:space:]]+reset[[:space:]]+--hard'
+'git[[:space:]]+reset[[:space:]]+'"$pre"'--hard'
 # 未コミットの変更を作業ツリーから戻す。消した変更は履歴に残らず、戻せない。
 # ブランチを切り替えるだけの checkout・switch は当てない。ファイル名だけを渡す形（git checkout a.txt）はブランチ名と見分けられず、当たらない。
 # restore は --staged だけの形（ステージから外すだけ）も当たる
@@ -74,14 +84,19 @@ patterns=(
 # 値を書く形（キーと値の 2 つを渡す）と、消す・足す・開いて直すオプションに当てる。読むだけの形（git config user.name）は当てない
 'git[[:space:]]+config([[:space:]]+-[^[:space:];&|]+)*[[:space:]]+[^-[:space:];&|][^[:space:];&|]*[[:space:]]+[^-[:space:];&|]'
 'git[[:space:]]+config[[:space:]]+'"$pre"'(--unset|--unset-all|--add|--replace-all|--edit|-e|--rename-section|--remove-section)'"$end"
-# 未追跡ファイルを強制削除する。-f で復元できないファイルが消える
-'git[[:space:]]+clean[[:space:]]+-[a-zA-Z]*f'
-# リモートブランチを強制上書きする。他者のコミットや履歴が失われる
-'git[[:space:]]+push[[:space:]]+'"$pre"'(-[a-zA-Z]*f[a-zA-Z]*|--force|--force-with-lease(=[^[:space:];&|()<>]*)?)'"$end"
+# 未追跡ファイルを強制削除する。-f で復元できないファイルが消える。-d -f のように分けて書く形も当てる
+'git[[:space:]]+clean[[:space:]]+'"$pre"'(-[a-zA-Z]*f[a-zA-Z]*|--f[a-z]*)'"$end"
+# リモートブランチを強制上書き・削除する。他者のコミットや履歴が失われる
+# -d・--delete は削除、--mirror と --prune は手元に無いブランチをリモートから消す。長いオプションは省略した形も通るため、先頭だけで当てる
+# （--fo で始めないのは、--follow-tags に当てないため）
+'git[[:space:]]+push[[:space:]]+'"$pre"'(-[a-zA-Z]*[fd][a-zA-Z]*|--for[a-z-]*(=[^[:space:];&|()<>]*)?|--de[a-z]*|--mi[a-z]*|--pru[a-z]*)'"$end"
+# +<ブランチ> は強制上書き、:<ブランチ> はリモートの削除になる
+'git[[:space:]]+push[[:space:]]+'"$pre"'[+:][^[:space:];&|()<>]'
 )
 
 for p in "${patterns[@]}"; do
-if printf '%s' "$normalized" | grep -qiE "$p"; then
+# printf | grep -q の形にしない。長いコマンドで grep が先に終わると printf が失敗し、pipefail で不一致と扱われるため
+if grep -qiE "$p" <<<"$normalized"; then
     command -v jq >/dev/null 2>&1 || ask_fallback "jq が無く、JSON から簡易に取り出したコマンドで判定した。破壊的な操作の可能性がある"
     jq -n --arg cmd "$command" '{
     hookSpecificOutput: {
