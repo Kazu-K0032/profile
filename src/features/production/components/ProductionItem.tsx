@@ -25,19 +25,7 @@ export default function ProductionItem({
       key={item.id}
       className={cn(productionStyles.productionCard, "card-hover")}
     >
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => hasModal(item) && onOpenModal(item.id)}
-        onKeyDown={(e) => {
-          if (!hasModal(item)) return;
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            onOpenModal(item.id);
-          }
-        }}
-        className="grid cursor-pointer grid-cols-1 gap-0 md:grid-cols-12"
-      >
+      <div className="relative grid grid-cols-1 gap-0 md:grid-cols-12">
         {/* 左：サムネイル */}
         <div className="relative h-48 md:col-span-5 md:h-auto">
           <Image
@@ -50,17 +38,31 @@ export default function ProductionItem({
           />
         </div>
         {/* 右：本文 */}
-        <div className="relative flex flex-col justify-between rounded-r-xl p-5 md:col-span-7">
+        <div className="flex flex-col justify-between rounded-r-xl p-5 md:col-span-7">
           <div>
             <div className="mb-2 flex justify-end">
               <span className={productionStyles.dateBadge}>
                 {item.publishedAt}
               </span>
             </div>
-            <h3 className={productionStyles.title}>{item.title}</h3>
+            <h3 className={productionStyles.title}>
+              {hasModal(item) ? (
+                // ボタンの擬似要素をカード全体に広げて、どこを押しても詳細が開くようにする。
+                // リンクをボタンの中に入れ子にしないため、リンクは z-10 で手前に出す
+                <button
+                  type="button"
+                  onClick={() => onOpenModal(item.id)}
+                  className="cursor-pointer text-left after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-teal-500"
+                >
+                  {item.title}
+                </button>
+              ) : (
+                item.title
+              )}
+            </h3>
             <p
               className={cn(
-                "text-sm leading-7",
+                "text-sm leading-7 whitespace-pre-line",
                 "text-gray-700 dark:text-gray-200"
               )}
             >
@@ -84,9 +86,8 @@ export default function ProductionItem({
                 href={item.modal.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
                 aria-label="GitHub Repository"
-                className={productionStyles.iconButton}
+                className={cn(productionStyles.iconButton, "relative z-10")}
               >
                 <Image
                   src="/icon/icon_github.svg"
@@ -107,9 +108,8 @@ export default function ProductionItem({
                     href={site.siteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
                     title={site.siteTtl}
-                    className={productionStyles.iconButton}
+                    className={cn(productionStyles.iconButton, "relative z-10")}
                   >
                     <Image
                       src={site.siteIconPath}
@@ -129,8 +129,7 @@ export default function ProductionItem({
                 href={item.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="btn-primary ml-auto"
+                className="btn-primary relative z-10 ml-auto"
               >
                 アプリを見る
                 <span aria-hidden>»</span>
