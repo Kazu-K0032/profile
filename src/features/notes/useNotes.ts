@@ -18,8 +18,8 @@ import {
 export const useNotes = () => {
   // Qiita記事
   const [articles, setArticles] = useState<QiitaArticle[]>([]);
-  // ロード状態
-  const [isLoading, setIsLoading] = useState(false);
+  // ロード状態。取得する前に「0 件」と表示しないため、読み込み中から始める
+  const [isLoading, setIsLoading] = useState(true);
   // ロードテキスト
   const [loadingText, setLoadingText] = useState(".");
   // 現在のページ
@@ -53,14 +53,14 @@ export const useNotes = () => {
   useEffect(() => {
     const cachedArticles = getCachedArticles();
     if (cachedArticles) {
-      // localStorage キャッシュからの初期復元
-      // SSR では localStorage が無く useState 初期値で扱えないため effect 内で同期
+      // sessionStorage キャッシュからの初期復元
+      // SSR では sessionStorage が無く useState 初期値で扱えないため effect 内で同期
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setArticles(cachedArticles);
+      setIsLoading(false);
       return;
     }
 
-    setIsLoading(true);
     fetchQiitaData();
   }, [fetchQiitaData]);
 
@@ -98,6 +98,23 @@ export const useNotes = () => {
   );
 
   /**
+   * 取得に失敗した後に、もう一度取得する
+   */
+  const handleRetry = () => {
+    setIsLoading(true);
+    fetchQiitaData();
+  };
+
+  /**
+   * 並び順を変える。新しい並びを先頭から見せるため、1 ページ目に戻す
+   * @param {SortOption} option - 選ばれた並び順
+   */
+  const handleSortChange = (option: SortOption) => {
+    setSortOption(option);
+    setCurrentPage(1);
+  };
+
+  /**
    * 前のページに移動する
    */
   const handlePrevPage = () => {
@@ -120,9 +137,9 @@ export const useNotes = () => {
     currentArticles,
     totalPages,
     sortOption,
-    setSortOption,
+    handleSortChange,
     handlePrevPage,
     handleNextPage,
-    fetchQiitaData,
+    handleRetry,
   };
 };

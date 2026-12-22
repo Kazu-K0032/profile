@@ -21,7 +21,12 @@ export default function Article({
   likes_count,
 }: ArticleProps) {
   return (
-    <div className={cn(notesStyles.articleCard, "card-hover h-full")}>
+    <div
+      className={cn(
+        notesStyles.articleCard,
+        "h-full group-hover:translate-y-1 group-hover:shadow-none"
+      )}
+    >
       <div className="flex h-full items-start gap-4">
         {/* アイコンと日付 */}
         <div className="flex flex-col items-center gap-3">
