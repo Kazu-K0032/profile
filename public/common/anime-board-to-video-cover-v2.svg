@@ -42,29 +42,27 @@
     <text x="672" y="382">・タイトル・サムネイル案・タグ</text>
   </g>
 
-  <!-- 処理の流れ（AI が進める部分） -->
-  <g class="sans" font-size="21" font-weight="700" fill="#ffffff" text-anchor="middle">
-    <rect x="190" y="442" width="132" height="48" rx="24" fill="#6d28d9" />
-    <text x="256" y="474">取得</text>
-    <rect x="350" y="442" width="132" height="48" rx="24" fill="#6d28d9" />
-    <text x="416" y="474">脚本</text>
-    <rect x="510" y="442" width="132" height="48" rx="24" fill="#6d28d9" />
-    <text x="576" y="474">句読点</text>
-    <rect x="670" y="442" width="132" height="48" rx="24" fill="#6d28d9" />
-    <text x="736" y="474">画像</text>
-    <rect x="830" y="442" width="180" height="48" rx="24" fill="#a855f7" />
-    <text x="920" y="474">YMM4 で制作</text>
-  </g>
-  <g stroke="#c4b5fd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
-    <path d="M326 466 L346 466 M338 459 L345 466 L338 473" />
-    <path d="M486 466 L506 466 M498 459 L505 466 L498 473" />
-    <path d="M646 466 L666 466 M658 459 L665 466 L658 473" />
-    <path d="M806 466 L826 466 M818 459 L825 466 L818 473" />
-  </g>
+  <!-- 処理の流れ（AI が進める部分）。名前の下に、その工程で使うツールを添える -->
+  <rect x="190" y="440" width="144" height="60" rx="22" fill="#6d28d9" />
+  <text x="262" y="467" class="sans" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">取得</text>
+  <text x="262" y="488" class="sans" font-size="14" fill="#ede9fe" text-anchor="middle">Python</text>
+  <rect x="351" y="440" width="144" height="60" rx="22" fill="#6d28d9" />
+  <text x="423" y="467" class="sans" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">脚本</text>
+  <text x="423" y="488" class="sans" font-size="14" fill="#ede9fe" text-anchor="middle">Grok + Claude</text>
+  <rect x="512" y="440" width="144" height="60" rx="22" fill="#6d28d9" />
+  <text x="584" y="467" class="sans" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">句読点</text>
+  <text x="584" y="488" class="sans" font-size="14" fill="#ede9fe" text-anchor="middle">Claude Code</text>
+  <rect x="673" y="440" width="144" height="60" rx="22" fill="#6d28d9" />
+  <text x="745" y="467" class="sans" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">画像</text>
+  <text x="745" y="488" class="sans" font-size="14" fill="#ede9fe" text-anchor="middle">Claude in Chrome</text>
+  <rect x="834" y="440" width="176" height="60" rx="22" fill="#a855f7" />
+  <text x="922" y="467" class="sans" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">動画制作</text>
+  <text x="922" y="488" class="sans" font-size="14" fill="#ede9fe" text-anchor="middle">YMM4</text>
+  <path d="M339.5 463 L345.5 470 L339.5 477 M500.5 463 L506.5 470 L500.5 477 M661.5 463 L667.5 470 L661.5 477 M822.5 463 L828.5 470 L822.5 477" fill="none" stroke="#c4b5fd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
 
   <!-- 短縮した時間と、非公開であることの明示 -->
-  <rect x="190" y="520" width="470" height="62" rx="31" fill="#059669" />
-  <text x="425" y="558" class="sans" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">1 本あたり約 5 分（約 2.5〜3 時間から短縮）</text>
-  <rect x="680" y="520" width="330" height="62" rx="31" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2" />
-  <text x="845" y="557" class="sans" font-size="19" fill="#ede9fe" text-anchor="middle">リポジトリは非公開</text>
+  <rect x="190" y="526" width="470" height="62" rx="31" fill="#059669" />
+  <text x="425" y="564" class="sans" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">1 本あたり約 5 分（約 2.5〜3 時間から短縮）</text>
+  <rect x="680" y="526" width="330" height="62" rx="31" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2" />
+  <text x="845" y="563" class="sans" font-size="19" fill="#ede9fe" text-anchor="middle">リポジトリは非公開</text>
 </svg>

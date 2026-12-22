@@ -13,7 +13,7 @@ export const PRODUCTION_ITEMS: ProductionItem[] = [
     publishedAt: "2026/08/04",
     // 画面（UI）を持たない制作物のため、使い方と収録内容を描いた図を用意した。
     // 静的ファイルは 1 年キャッシュされる（next.config.ts）ので、差し替えるときは別名にする
-    thumbnailUrl: "/common/claude-plugins-cover.svg",
+    thumbnailUrl: "/common/claude-plugins-cover-v2.svg",
     tags: ["Claude Code", "Markdown", "Shell Script", "Python"],
     features: [
       "ADR・Issue の着手から実装まで・コミット・PR 準備などの定型作業のスキル化（aidd）",
@@ -22,7 +22,7 @@ export const PRODUCTION_ITEMS: ProductionItem[] = [
       "版を付けたリリースと更新の取得",
     ],
     modal: {
-      images: ["/common/claude-plugins-overview.svg"],
+      images: ["/common/claude-plugins-overview-v2.svg"],
       pages: [
         {
           title: "【プロジェクト概要・開発背景】",
@@ -75,7 +75,7 @@ export const PRODUCTION_ITEMS: ProductionItem[] = [
     url: "",
     publishedAt: "2025/12/14",
     // リポジトリが非公開でリンクを渡せないため、処理の流れと効果を描いた図で内容を伝える
-    thumbnailUrl: "/common/anime-board-to-video-cover.svg",
+    thumbnailUrl: "/common/anime-board-to-video-cover-v2.svg",
     tags: [
       "Python",
       "Claude Code",
@@ -94,7 +94,7 @@ export const PRODUCTION_ITEMS: ProductionItem[] = [
       "自動化ワークフローの実装により、1本あたりにかける時間を約2.5〜3時間から5分ほどに短縮",
     ],
     modal: {
-      images: ["/common/anime-board-to-video-overview.svg"],
+      images: ["/common/anime-board-to-video-overview-v2.svg"],
       pages: [
         {
           title: "【プロジェクト概要・開発背景】",
