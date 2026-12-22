@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  qiitaApiArticleListSchema,
+  qiitaApiArticleSchema,
   qiitaArticleListSchema,
   qiitaArticleSchema,
 } from "@/schemas/qiita.schemas";
@@ -110,5 +112,33 @@ describe("qiitaArticleListSchema", () => {
     ]);
 
     expect(result.success).toBe(false);
+  });
+});
+
+describe("qiitaApiArticleSchema", () => {
+  const apiArticle = { ...validArticle, private: false };
+
+  it("private が boolean の記事は成功する", () => {
+    expect(qiitaApiArticleSchema.safeParse(apiArticle).success).toBe(true);
+    expect(
+      qiitaApiArticleSchema.safeParse({ ...apiArticle, private: true }).success
+    ).toBe(true);
+  });
+
+  it("private が無い記事は失敗する（非公開の記事を出さないため）", () => {
+    expect(qiitaApiArticleSchema.safeParse(validArticle).success).toBe(false);
+  });
+
+  it("private が boolean でなければ失敗する", () => {
+    expect(
+      qiitaApiArticleSchema.safeParse({ ...apiArticle, private: "false" })
+        .success
+    ).toBe(false);
+  });
+
+  it("配列では、1 件でも private が無ければ失敗する", () => {
+    expect(
+      qiitaApiArticleListSchema.safeParse([apiArticle, validArticle]).success
+    ).toBe(false);
   });
 });

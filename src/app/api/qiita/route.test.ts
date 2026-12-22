@@ -13,14 +13,26 @@ const articles = [
     url: "https://qiita.com/example/items/abc123",
     title: "テスト用の記事 1",
     likes_count: 3,
+    private: false,
   },
   {
     id: "def456",
     created_at: "2025-02-01T12:00:00+09:00",
     url: "https://qiita.com/example/items/def456",
     title: "テスト用の記事 2",
+    private: false,
   },
 ];
+
+// 限定共有など、公開済みでない記事。一覧に出してはいけない
+const privateArticle = {
+  id: "ghi789",
+  created_at: "2025-03-01T00:00:00+09:00",
+  url: "https://qiita.com/example/items/ghi789",
+  title: "限定共有の記事",
+  likes_count: 1,
+  private: true,
+};
 
 /** fetch の代わりに使う、固定の応答を返すモック */
 const fetchMock = vi.fn();
@@ -45,9 +57,46 @@ describe("GET /api/qiita", () => {
     const res = await GET();
 
     expect(res.status).toBe(200);
+    // private はブラウザに返さない
     expect(await res.json()).toEqual(
-      articles.map((article) => ({ ...article, site: "Qiita" }))
+      articles.map(({ private: _private, ...article }) => ({
+        ...article,
+        site: "Qiita",
+      }))
     );
+  });
+
+  it("private が true の記事（限定共有など）は一覧に含めない", async () => {
+    fetchMock.mockResolvedValue(
+      Response.json([articles[0], privateArticle, articles[1]])
+    );
+
+    const res = await GET();
+    const body = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(body.map((article: { id: string }) => article.id)).toEqual([
+      "abc123",
+      "def456",
+    ]);
+  });
+
+  it("全ての記事が private のときは、空の配列を 200 で返す", async () => {
+    fetchMock.mockResolvedValue(Response.json([privateArticle]));
+
+    const res = await GET();
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual([]);
+  });
+
+  it("private が無い記事を含む応答は、公開済みと見なさず 502 を返す", async () => {
+    const { private: _private, ...withoutPrivate } = articles[0];
+    fetchMock.mockResolvedValue(Response.json([withoutPrivate]));
+
+    const res = await GET();
+
+    expect(res.status).toBe(502);
   });
 
   it("Qiita API を、認証トークン付きで呼ぶ", async () => {

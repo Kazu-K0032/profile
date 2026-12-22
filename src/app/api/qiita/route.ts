@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { QIITA_API_URL } from "@/constants/qiita.constants";
-import { qiitaArticleListSchema } from "@/schemas/qiita.schemas";
+import { qiitaApiArticleListSchema } from "@/schemas/qiita.schemas";
 import { validateEnvironment } from "@/utils/env.utils";
 
 export async function GET() {
@@ -23,7 +23,7 @@ export async function GET() {
     }
 
     const raw = await res.json();
-    const parsed = qiitaArticleListSchema.safeParse(raw);
+    const parsed = qiitaApiArticleListSchema.safeParse(raw);
 
     if (!parsed.success) {
       console.error("Qiita API schema validation error:", parsed.error.issues);
@@ -33,7 +33,11 @@ export async function GET() {
       );
     }
 
-    const qiitaList = parsed.data.map((item) => ({ ...item, site: "Qiita" }));
+    // 公開済みの記事だけを返す。private が true の記事（限定共有など）は一覧に出さない。
+    // private はブラウザに不要なため、返す記事から取り除く
+    const qiitaList = parsed.data
+      .filter((item) => !item.private)
+      .map(({ private: _private, ...item }) => ({ ...item, site: "Qiita" }));
 
     return NextResponse.json(qiitaList);
   } catch (error: unknown) {
