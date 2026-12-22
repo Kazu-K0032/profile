@@ -251,7 +251,8 @@ export default function ProductionModal({
       }
       setVisible(false);
       dialog.close();
-      if (opener instanceof HTMLElement) opener.focus();
+      // 押したボタンが画面の外にあっても、読んでいた位置からページを動かさない
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
     };
   }, [isOpen]);
 
@@ -329,7 +330,8 @@ export default function ProductionModal({
         <div className="flex min-h-0 flex-1 flex-col px-4 pb-6 md:grid md:grid-cols-2 md:grid-rows-[minmax(0,1fr)_auto] md:gap-x-8 md:px-8">
           {/* 高さの低い画面でも本文とページ送りが切れないよう、md 未満は画像と本文をまとめてスクロールする */}
           <div className="scrollbar-custom min-h-0 flex-1 overflow-y-auto md:contents">
-            <div className="flex items-center justify-center md:row-span-2 md:min-h-0">
+            {/* 枠より縦に長い画像は、題に重ならないよう、上端にそろえて枠の中でスクロールする */}
+            <div className="scrollbar-custom flex items-center justify-center md:row-span-2 md:min-h-0 md:items-center-safe md:overflow-y-auto">
               <div className="w-full max-w-[350px] md:max-w-none">
                 {leftSlot}
               </div>
